@@ -1,0 +1,98 @@
+[
+  {
+    "test": "Anonymous me rejected",
+    "pass": true
+  },
+  {
+    "test": "Anonymous game rejected",
+    "pass": true
+  },
+  {
+    "test": "Invalid email rejected",
+    "pass": true
+  },
+  {
+    "test": "Short password rejected",
+    "pass": true
+  },
+  {
+    "test": "Reserved username rejected",
+    "pass": true
+  },
+  {
+    "test": "Mismatch rejected",
+    "pass": true
+  },
+  {
+    "test": "Valid registration",
+    "pass": true
+  },
+  {
+    "test": "Case-insensitive duplicate email rejected",
+    "pass": true
+  },
+  {
+    "test": "Argon2id hash stored",
+    "pass": true
+  },
+  {
+    "test": "Secure HttpOnly SameSite cookies",
+    "pass": true
+  },
+  {
+    "test": "Authenticated me and no-store",
+    "pass": true
+  },
+  {
+    "test": "Successful logins do not exhaust failure allowance",
+    "pass": true
+  },
+  {
+    "test": "5 failed logins then 429 with Retry-After",
+    "pass": true
+  },
+  {
+    "test": "Tampered token rejected",
+    "pass": true
+  },
+  {
+    "test": "Refresh token rotated",
+    "pass": true
+  },
+  {
+    "test": "Refresh replay rejected",
+    "pass": true
+  },
+  {
+    "test": "Logout without access cookie revokes refresh and clears cookies",
+    "pass": true
+  },
+  {
+    "test": "Anonymous logout safely clears cookies",
+    "pass": true
+  },
+  {
+    "test": "Forgot response does not enumerate accounts",
+    "pass": true
+  },
+  {
+    "test": "Reset token hashed, one-use, old session revoked",
+    "pass": true
+  },
+  {
+    "test": "New password works",
+    "pass": true
+  },
+  {
+    "test": "Username update needs current password",
+    "pass": true
+  },
+  {
+    "test": "Username update",
+    "pass": true
+  },
+  {
+    "test": "Delete account",
+    "pass": true
+  }
+]

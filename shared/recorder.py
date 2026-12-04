@@ -79,4 +79,6 @@ def record(game, step, started, input_tokens,
         if k not in {"game", "step", "outcome"}
     })
 
+    from shared.tracing import record_usage
+    record_usage(row)
     return row

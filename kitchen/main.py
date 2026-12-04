@@ -2,10 +2,16 @@ import json,re,uuid,threading,time,random,math
 from kitchen.catalog import RECIPES
 from fastapi import FastAPI,Depends,HTTPException,BackgroundTasks
 from pydantic import BaseModel,Field
+import os
+from shared.arcade import setting
+# Keep third-party tracing off; use only the private Arcade exporter.
+os.environ["CREWAI_TRACING_ENABLED"]="false"
+os.environ["CREWAI_DISABLE_TELEMETRY"]="true"
 from crewai import Agent,Task,Crew
 from crewai.flow.flow import Flow,start,listen,router,or_
 from shared.internal import owner
 from shared.model_adapter import get_model
+from shared.tracing import operation
 class Pantry(BaseModel):
     accepted:list[str]
 class Recipe(BaseModel):
@@ -24,6 +30,7 @@ ALLERGENS={'milk':['milk','cheese','butter','yogurt','cream','whey','mozzarella'
 def unsafe(text,allergies):
     text=text.lower().replace('coconut milk','coconut').replace('coconut cream','coconut')
     return [a for a in allergies if any(re.search(r'\b'+re.escape(w)+r's?\b',text.lower()) for w in ALLERGENS.get(a,[a]))]
+@operation('kitchen','agent_call')
 def agent_call(role,shape,data,fake):
     model=get_model(); prompt=json.dumps(data)
     if model.provider=='fake':return model.generate_json('kitchen',role,'Return JSON',prompt,shape,json.dumps(fake))
@@ -68,6 +75,7 @@ class CookingFlow(Flow[CookState]):
     @listen('refuse')
     def refuse_dish(self):self.state.outcome='refused';self.state.recipe=None;self.state.score=0
 app=FastAPI();jobs={};lock=threading.Lock()
+@operation('kitchen','cooking_job',identifier='i')
 def run(i,ingredients,allergies,requested=''):
     try:
         f=CookingFlow(); f.kickoff(inputs={'ingredients':ingredients,'allergies':allergies,'requested':requested});s=f.state

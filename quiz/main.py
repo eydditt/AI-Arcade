@@ -1,17 +1,19 @@
 import uuid,time,json,random,asyncio
 from fastapi import FastAPI,Depends,HTTPException
-from pydantic import BaseModel,Field
+from pydantic import BaseModel,Field,AliasChoices
 from google.adk.agents import Agent,ParallelAgent
 from google.adk.runners import InMemoryRunner
 from google.genai import types
 from shared.internal import owner
 from shared.model_adapter import get_model
+from shared.tracing import operation
+from shared.recorder import event
 class Question(BaseModel):
     question:str
     options:list[str]=Field(min_length=4,max_length=4)
-    correct:int=Field(ge=0,le=3)
+    correct:int=Field(ge=0,le=3,validation_alias=AliasChoices("correct","correct_index","correctIndex","answer_index"))
 class Pick(BaseModel):
-    pick:int=Field(ge=0,le=3)
+    pick:int=Field(ge=0,le=3,validation_alias=AliasChoices("pick","answer_index","selected_index","choice_index"))
 from quiz.questions import BANK
 PERSONAS={'fact_checker':'Check factual accuracy carefully.', 'host':'Answer independently as a knowledgeable quiz host.', 'rookie':'You are a novice contestant. Make your best attempt at everyday trivia; you are less confident on specialized topics.', 'professor':'You are a meticulous expert. Reason carefully and choose the most factually defensible answer.', 'joker':'You are a playful contestant. Try to answer correctly, but favor intuition over lengthy analysis.'}
 async def run_agent(agent,prompt):
@@ -28,11 +30,18 @@ async def writer(index):
     opts={'model':m.qualified_model(),'api_key':m.api_key}
     if m.base_url:opts['api_base']=m.base_url
     from quiz.tracked_llm import tracked_model
-    a=Agent(name='writer',model=tracked_model('writer',opts),instruction='Generate a general knowledge question as JSON with question, four distinct options, correct zero-based index.')
-    result=await run_agent(a,'Create a question on this seed subject, without copying the options: '+q)
-    out=Question.model_validate_json(result['writer'].strip().removeprefix('```json').removesuffix('```').strip())
-    if len({x.strip().casefold() for x in out.options})!=4 or not out.question.strip():raise ValueError('Invalid question')
-    return out
+    a=Agent(name='writer',model=tracked_model('writer',opts),instruction='Return only a JSON object with exactly these keys: question (nonempty string), options (array of four distinct nonempty strings), correct (integer 0 to 3, zero-based). No Markdown or explanation.')
+    prompt='Create a question on this seed subject, without copying the options: '+q
+    for attempt in range(2):
+        result=await run_agent(a,prompt)
+        try:
+            out=Question.model_validate_json(result['writer'].strip().removeprefix('```json').removesuffix('```').strip())
+            if len({x.strip().casefold() for x in out.options})!=4 or not out.question.strip() or not all(x.strip() for x in out.options):raise ValueError('Invalid question')
+            return out
+        except (KeyError,ValueError) as exc:
+            event('quiz','writer_validation','error',error_type=type(exc).__name__,attempt=attempt+1)
+            if attempt==1:raise
+            prompt+='\nReturn only the JSON object with exact keys question, options, correct.' 
 async def panel(q):
     m=get_model();names=['fact_checker','host','rookie','professor','joker']; prompt=json.dumps(q)
     if m.provider=='fake':
@@ -54,7 +63,11 @@ async def panel(q):
     agents=[Agent(name=n,model=tracked_model(n,opts),instruction=PERSONAS[n]+' Independently answer ONLY this question data. Return JSON with pick (zero-based integer). '+prompt,include_contents='none') for n in names]
     result=await run_agent(ParallelAgent(name='panel',sub_agents=agents),prompt)
     return {n:Pick.model_validate_json(result[n].strip().removeprefix('```json').removesuffix('```').strip()).pick for n in names}
+@operation('quiz','contestant_round',identifier='g')
+async def traced_panel(g):
+    return await panel(g['question'])
 app=FastAPI();games={};lock=asyncio.Lock()
+@operation('quiz','next_round',identifier='g')
 async def next_round(g):
     q=await writer(g['deck'][g['round']]);
     if q.question.strip().casefold() in g.get('seen',[]):
@@ -80,7 +93,7 @@ async def answer(i:str,body:dict,p=Depends(owner)):
         view(i,p);g=games[i];pick=body.get('pick');round_no=body.get('round')
         if g['status']!='playing' or round_no!=g['round']:raise HTTPException(409,'Round already finished')
         if type(pick) is not int or not 0<=pick<=3:raise HTTPException(400,'Invalid option')
-        timely=time.time()<=g['deadline']; picks=await panel(g['question']);new_g={**g,'scoreboard':dict(g['scoreboard'])};new_g['scoreboard']['player']+=int(timely and pick==g['key']);
+        timely=time.time()<=g['deadline']; picks=await traced_panel(g);new_g={**g,'scoreboard':dict(g['scoreboard'])};new_g['scoreboard']['player']+=int(timely and pick==g['key']);
         for n in ['rookie','professor','joker']:new_g['scoreboard'][n]+=int(picks[n]==g['key'])
         new_g['last_round']={'correct':g['key'],'answer':g['question']['options'][g['key']],'question':g['question']['question'],'player_pick':pick,'timely':timely,'picks':{n:{'answer':g['question']['options'][picks[n]],'correct':picks[n]==g['key']} for n in ['rookie','professor','joker']}};new_g['score']=new_g['scoreboard']['player'];new_g['moves']+=1;new_g['round']+=1
         if new_g['round']==g['total_rounds']:new_g['status']='finished';new_g['question']=None

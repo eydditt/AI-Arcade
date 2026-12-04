@@ -6,6 +6,7 @@ No prompts or credentials are written to metrics.
 import json, math, os, threading, time
 from shared.arcade import setting
 from shared.recorder import record
+from shared.tracing import model_trace
 
 class MeterError(RuntimeError):pass
 _lock=threading.RLock();_reserved=0.0;_spent=0.0;_calls=0;_halt=False
@@ -58,6 +59,7 @@ def params_for(params):
             if p.get(k):p[k]=min(int(p[k]),limit)
     return p
 
+@model_trace
 def call(game,step,**params):
     import litellm
     p=params_for(params);model=p['model'];hold=reserve(p);started=time.time();usage=(None,None);ok=False
@@ -66,6 +68,7 @@ def call(game,step,**params):
     finally:
         settle(hold,usage,ok);record(game,step,started,*usage,model,outcome='ok' if ok else 'error')
 
+@model_trace
 async def acall(game,step,**params):
     import litellm
     p=params_for(params);model=p['model'];hold=reserve(p);started=time.time();usage=(None,None);ok=False

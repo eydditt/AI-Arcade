@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from shared.arcade import setting, llm_settings
 from shared.recorder import record
 from shared.fake_model import fake_reply
+from shared.tracing import fake_trace
 
 @dataclass
 class ModelResponse:
@@ -59,6 +60,7 @@ class ModelAdapter:
 
         return prefix + "/" + self.model
 
+    @fake_trace
     def generate(self, game, step, system,
                  prompt, fake_output=None):
 

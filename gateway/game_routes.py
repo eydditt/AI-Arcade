@@ -25,7 +25,13 @@ async def forward(game:str,path:str,request:Request,user=Depends(player),db=Depe
     try:
         async with httpx.AsyncClient(timeout=90) as c:
             r=await c.request(request.method,config.GAME_URLS[game]+'/'+path,content=raw,headers={'Content-Type':'application/json','X-Internal-Secret':setting('INTERNAL_SECRET'),'X-Player-ID':user.game_id,'X-Request-ID':request.state.request_id})
-        if r.status_code>=400:raise HTTPException(r.status_code if r.status_code<500 else 503,'Game request rejected or unavailable')
+        if r.status_code>=400:
+            # Internal authentication failures are not player session failures.
+            if r.status_code in (401,403) or r.status_code>=500:
+                raise HTTPException(503,'The game service is temporarily unavailable. Please try again.')
+            messages={400:'This game action is invalid.',404:'Game not found. It may have expired.',409:'This action conflicts with the current game state. Refresh the game first.',422:'Check the action fields and try again.'}
+            headers={'Retry-After':r.headers['Retry-After']} if r.status_code==429 and 'Retry-After' in r.headers else None
+            raise HTTPException(r.status_code,messages.get(r.status_code,'Game request rejected.'),headers=headers)
         data=r.json()
     except (httpx.HTTPError,ValueError):raise HTTPException(503,'Game unavailable') from None
     if data.get('status') in ('won','lost','served','refused','finished'):

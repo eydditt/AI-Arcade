@@ -58,7 +58,13 @@ def take(rule, who):
     )
 
     if wait:
-        raise too_many(wait)
+        messages = {
+            'new_game': 'New-game limit reached (10 per hour). Existing games remain playable.',
+            'action': 'Game action limit reached (30 per minute).',
+            'poll': 'Game status refresh limit reached.',
+            'leaderboard': 'Leaderboard refresh limit reached.'
+        }
+        raise too_many(wait, messages.get(rule, 'Too many requests. Please wait.'))
     return member
 
 def release(rule, who, member):

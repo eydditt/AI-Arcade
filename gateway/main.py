@@ -2,12 +2,13 @@ import uuid
 import hashlib
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, Depends, Response
+from fastapi import FastAPI, Request, Depends, Response, HTTPException
+from sqlalchemy import select
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field
 
-from gateway.db import init_db, get_db
+from gateway.db import init_db, get_db, RefreshToken, now, utc
 from gateway import accounts, security, limits
 from shared.recorder import event
 from shared.arcade import setting
@@ -211,6 +212,24 @@ def me(user=Depends(player)):
     return accounts.public_user(user)
 
 @app.post("/api/auth/logout")
+def logout_session(request: Request, response: Response, db=Depends(get_db)):
+    # Logout remains available after access expiry. A valid, unused refresh
+    # credential can revoke its owner's sessions; an invalid credential cannot.
+    try:
+        user = security.current_player(request, db)
+    except HTTPException as exc:
+        if exc.status_code != 401:
+            raise
+        token = request.cookies.get("arcade_refresh", "")
+        row = db.scalar(select(RefreshToken).where(
+            RefreshToken.token_hash == accounts.digest(token)).with_for_update()) if token else None
+        if row and not row.revoked and not row.used_at and utc(row.expires_at) > now():
+            accounts.revoke_player(db, row.user_id)
+    else:
+        accounts.revoke_player(db, user.id)
+    clear_session(response)
+    return {"message": "Signed out."}
+
 @app.post("/api/auth/logout-everywhere")
 def logout(
     response: Response,

@@ -31,3 +31,5 @@ frontend/.nuxt/
 *.sqlite-shm
 reports/partial/
 dist/
+arcade_latest.zip
+arcade_changes.patch

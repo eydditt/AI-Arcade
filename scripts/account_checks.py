@@ -52,6 +52,19 @@ def worker(out):
         def replay():
             old=client.cookies.get('arcade_refresh');post('auth/refresh',{});client.cookies.clear();client.cookies.set('arcade_refresh',old);r=post('auth/refresh',{});client.cookies.clear();login();return r.status_code==401
         expect('Refresh replay rejected',replay)
+        def expired_logout():
+            login();old=client.cookies.get('arcade_refresh');client.cookies.delete('arcade_access')
+            response=post('auth/logout',{})
+            if response.status_code!=200 or client.cookies.get('arcade_refresh') or client.cookies.get('arcade_access'):return False
+            client.cookies.set('arcade_refresh',old)
+            denied=post('auth/refresh',{}).status_code==401
+            client.cookies.clear();login();return denied
+        expect('Logout without access cookie revokes refresh and clears cookies',expired_logout)
+        def anonymous_logout():
+            client.cookies.clear();response=post('auth/logout',{})
+            ok=response.status_code==200 and len(response.headers.get_list('set-cookie'))==2
+            login();return ok
+        expect('Anonymous logout safely clears cookies',anonymous_logout)
         tokens=[]
         def forgot():
             with patch.object(mailer,'send_reset',lambda e,t:tokens.append(t)):
