@@ -1,0 +1,119 @@
+{
+  "title": "The Midnight Clock",
+  "suspects": [
+    {
+      "id": "s1",
+      "name": "Ada",
+      "role": "Guest",
+      "alibi": "I was in the library.",
+      "knows": [
+        "I was in the library."
+      ],
+      "hides": []
+    },
+    {
+      "id": "s2",
+      "name": "Basil",
+      "role": "Guest",
+      "alibi": "I heard a crash in the hall.",
+      "knows": [
+        "I heard a crash in the hall."
+      ],
+      "hides": []
+    },
+    {
+      "id": "s3",
+      "name": "Clara",
+      "role": "Guest",
+      "alibi": "I was making tea.",
+      "knows": [
+        "I was making tea."
+      ],
+      "hides": []
+    },
+    {
+      "id": "s4",
+      "name": "Dorian",
+      "role": "Guest",
+      "alibi": "I saw a shadow near the study.",
+      "knows": [
+        "I saw a shadow near the study."
+      ],
+      "hides": []
+    },
+    {
+      "id": "s5",
+      "name": "Evelyn",
+      "role": "Guest",
+      "alibi": "I was in the garden.",
+      "knows": [
+        "I was in the garden."
+      ],
+      "hides": []
+    }
+  ],
+  "rooms": [
+    {
+      "id": "r1",
+      "name": "Study",
+      "clues": [
+        {
+          "id": "c1",
+          "text": "A brass candlestick is missing."
+        },
+        {
+          "id": "c2",
+          "text": "A clock stopped at midnight."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "name": "Hall",
+      "clues": [
+        {
+          "id": "c3",
+          "text": "A blue cufflink lies by the door."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "name": "Library",
+      "clues": [
+        {
+          "id": "c4",
+          "text": "Ada signed the reading register."
+        },
+        {
+          "id": "c5",
+          "text": "A note mentions a debt."
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "name": "Garden",
+      "clues": [
+        {
+          "id": "c6",
+          "text": "Footprints lead to the study."
+        }
+      ]
+    }
+  ],
+  "weapons": [
+    {
+      "id": "w1",
+      "name": "Candlestick"
+    },
+    {
+      "id": "w2",
+      "name": "Letter opener"
+    },
+    {
+      "id": "w3",
+      "name": "Vase"
+    }
+  ]
+}

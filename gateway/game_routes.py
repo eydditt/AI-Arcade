@@ -1,0 +1,36 @@
+import re,uuid
+import httpx
+from fastapi import APIRouter,Depends,Request,HTTPException
+from sqlalchemy import select,func
+from sqlalchemy.exc import IntegrityError
+from gateway.db import get_db,GameResult,User
+from gateway import limits,security,config
+from shared.arcade import setting
+router=APIRouter()
+def player(request:Request,db=Depends(get_db)):return security.current_player(request,db)
+@router.api_route('/api/games/{game}/{path:path}',methods=['GET','POST'])
+async def forward(game:str,path:str,request:Request,user=Depends(player),db=Depends(get_db)):
+    allowed={'mystery':['ask','search','files','accuse','confirm'],'kitchen':['cook'],'quiz':['answer']}
+    if game not in allowed:raise HTTPException(404,'Game not found')
+    valid=(path=='games' and request.method=='POST') or (re.fullmatch(r'games/[a-f0-9]{32}',path) and request.method=='GET') or (request.method=='POST' and any(re.fullmatch(r'games/[a-f0-9]{32}/'+a,path) for a in allowed[game]))
+    if not valid:raise HTTPException(404,'Unknown endpoint')
+    limits.take('new_game' if path=='games' else 'action',user.game_id)
+    if request.method=='POST':limits.take_daily_model_action(user.game_id)
+    try:
+        async with httpx.AsyncClient(timeout=90) as c:
+            r=await c.request(request.method,config.GAME_URLS[game]+'/'+path,content=await request.body(),headers={'Content-Type':'application/json','X-Internal-Secret':setting('INTERNAL_SECRET'),'X-Player-ID':user.game_id,'X-Request-ID':uuid.uuid4().hex})
+        if r.status_code>=400:raise HTTPException(r.status_code if r.status_code<500 else 503,'Game request rejected or unavailable')
+        data=r.json()
+    except (httpx.HTTPError,ValueError):raise HTTPException(503,'Game unavailable') from None
+    if data.get('status') in ('won','lost','served','refused','finished'):
+        try:
+            db.add(GameResult(user_id=user.id,game=game,game_instance=data['id'],score=data.get('score',0),moves=data.get('moves',0)));db.commit()
+        except IntegrityError:db.rollback()
+    return data
+@router.get('/api/leaderboard/{game}')
+def board(game:str,user=Depends(player),db=Depends(get_db)):
+    if game not in config.GAME_URLS:raise HTTPException(404,'Game not found')
+    limits.take('leaderboard',user.game_id)
+    score=func.sum(GameResult.score); moves=func.sum(GameResult.moves);count=func.count(GameResult.id)
+    q=select(User.username,User.game_id,score.label('score'),moves.label('moves'),count.label('games')).join(GameResult,GameResult.user_id==User.id).where(GameResult.game==game).group_by(User.id).order_by(score.desc(),count.desc() if game=='quiz' else moves.asc(),User.game_id)
+    rows=[{'rank':i+1,**dict(r._mapping)} for i,r in enumerate(db.execute(q))];return {'top':rows[:10],'personal_rank':next((r['rank'] for r in rows if r['game_id']==user.game_id),None)}
