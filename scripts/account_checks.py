@@ -1,0 +1,84 @@
+"""Isolated account checks against the actual FastAPI gateway. No Redis or real AI needed."""
+import argparse,importlib,json,os,secrets,shutil,subprocess,sys,tempfile
+from pathlib import Path
+ROOT=Path(__file__).absolute().parents[1]
+def worker(out):
+    from fastapi.testclient import TestClient
+    from sqlalchemy import select
+    from unittest.mock import patch
+    from gateway.main import app
+    from gateway.db import SessionLocal,User,ResetToken
+    from gateway.accounts import digest
+    from gateway import mailer
+    password='Eval-only-LongPassword!'; email='evaluation@example.com'; username='EvalPlayer';results=[]
+    def expect(label,fn):
+        try:
+            assert fn();results.append({'test':label,'pass':True})
+        except Exception as e:results.append({'test':label,'pass':False,'error':type(e).__name__})
+        print(label,'PASS' if results[-1]['pass'] else 'FAIL',flush=True)
+    with TestClient(app,base_url='https://localhost',raise_server_exceptions=False) as client:
+        def post(path,body):return client.post('/api/'+path,json=body)
+        def reg(e=email,u=username,p=password,again=None):return post('auth/register',{'email':e,'username':u,'password':p,'password_again':p if again is None else again})
+        def login(e=email,p=password):return post('auth/login',{'email':e,'password':p})
+        expect('Anonymous me rejected',lambda:client.get('/api/me').status_code==401)
+        expect('Anonymous game rejected',lambda:post('games/mystery/games',{}).status_code==401)
+        expect('Invalid email rejected',lambda:reg('not-an-email','InvalidEmail').status_code==400)
+        expect('Short password rejected',lambda:reg('short@example.com','ShortUser','short').status_code==400)
+        expect('Reserved username rejected',lambda:reg('admin@example.com','admin').status_code==400)
+        expect('Mismatch rejected',lambda:reg('mismatch@example.com','Mismatch',again='WrongPassword!').status_code==400)
+        expect('Valid registration',lambda:reg().status_code==201)
+        expect('Case-insensitive duplicate email rejected',lambda:reg(email.upper(),'AnotherPlayer').status_code==409)
+        def hashed():
+            with SessionLocal() as db:
+                u=db.scalar(select(User).where(User.email==email));return bool(u and u.password_hash.startswith('$argon2id$') and password not in u.password_hash)
+        expect('Argon2id hash stored',hashed)
+        def cookies():
+            r=login();return r.status_code==200 and len(r.headers.get_list('set-cookie'))==2 and all(all(x in v.lower() for x in ['secure','httponly','samesite=strict']) for v in r.headers.get_list('set-cookie'))
+        expect('Secure HttpOnly SameSite cookies',cookies)
+        expect('Authenticated me and no-store',lambda:client.get('/api/me').status_code==200 and client.get('/api/me').headers.get('cache-control')=='no-store')
+        expect('Successful logins do not exhaust failure allowance',lambda:all(login().status_code==200 for _ in range(6)))
+        def lockout():
+            codes=[login('missing@example.com','Wrong-Password!').status_code for _ in range(5)];r=login('missing@example.com','Wrong-Password!');return codes==[401]*5 and r.status_code==429 and int(r.headers.get('retry-after','0'))>0
+        expect('5 failed logins then 429 with Retry-After',lockout)
+        def tamper():
+            token=client.cookies.get('arcade_access');client.cookies.clear();client.cookies.set('arcade_access',token[:-1]+('A' if token[-1]!='A' else 'B'));r=client.get('/api/me');client.cookies.clear();login();return r.status_code==401
+        # Change a meaningful signature byte rather than possibly just unused base64 padding.
+        def tamper2():
+            token=client.cookies.get('arcade_access');a,b,c=token.split('.');c=('A' if c[0]!='A' else 'B')+c[1:];client.cookies.clear();client.cookies.set('arcade_access','.'.join((a,b,c)));r=client.get('/api/me');client.cookies.clear();login();return r.status_code==401
+        expect('Tampered token rejected',tamper2)
+        def refresh():
+            old=client.cookies.get('arcade_refresh');r=post('auth/refresh',{});return r.status_code==200 and client.cookies.get('arcade_refresh')!=old
+        expect('Refresh token rotated',refresh)
+        def replay():
+            old=client.cookies.get('arcade_refresh');post('auth/refresh',{});client.cookies.clear();client.cookies.set('arcade_refresh',old);r=post('auth/refresh',{});client.cookies.clear();login();return r.status_code==401
+        expect('Refresh replay rejected',replay)
+        tokens=[]
+        def forgot():
+            with patch.object(mailer,'send_reset',lambda e,t:tokens.append(t)):
+                a=post('auth/forgot',{'email':email});b=post('auth/forgot',{'email':'unknown@example.com'})
+            return a.status_code==b.status_code==200 and a.json()==b.json() and len(tokens)==1
+        expect('Forgot response does not enumerate accounts',forgot)
+        def reset():
+            if not tokens:return False
+            with SessionLocal() as db:
+                row=db.scalar(select(ResetToken).where(ResetToken.token_hash==digest(tokens[0])));ok=bool(row and row.token_hash!=tokens[0])
+            a=post('auth/reset',{'token':tokens[0],'password':'New-Password-12345!'});b=post('auth/reset',{'token':tokens[0],'password':'AnotherPassword123!'});return ok and a.status_code==200 and b.status_code==400 and client.get('/api/me').status_code==401
+        expect('Reset token hashed, one-use, old session revoked',reset)
+        expect('New password works',lambda:login(email,'New-Password-12345!').status_code==200)
+        expect('Username update needs current password',lambda:post('account/username',{'username':'ChangedName','password':'wrong'}).status_code==401)
+        expect('Username update',lambda:post('account/username',{'username':'ChangedName','password':'New-Password-12345!'}).status_code==200)
+        expect('Delete account',lambda:post('account/delete',{'password':'New-Password-12345!'}).status_code==200 and client.get('/api/me').status_code==401)
+    Path(out).write_text(json.dumps(results,indent=2),encoding='utf-8');return 0 if all(r['pass'] for r in results) else 1
+
+def main():
+    if len(sys.argv)>2 and sys.argv[1]=='--worker':return worker(sys.argv[2])
+    import datetime
+    date=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d_%H%M%S');dest=ROOT/'evals/results'/f'accounts_{date}.json';dest.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='arcade-accounts-') as td:
+        tmp=Path(td)
+        for n in ['gateway','shared']:shutil.copytree(ROOT/n,tmp/n,ignore=shutil.ignore_patterns('.venv','__pycache__','*.db','*.db-*'))
+        shutil.copy2(__file__,tmp/'account_checks.py');env=os.environ.copy();env.update(PYTHONPATH=str(tmp),DATABASE_URL='sqlite:///'+(tmp/'accounts.sqlite3').as_posix(),REDIS_URL='memory://',JWT_SECRET=secrets.token_hex(32),INTERNAL_SECRET=secrets.token_hex(32),LLM_PROVIDER='fake',LLM_MODEL='fake',LLM_API_KEY='',ARCADE_LOG_DIR=str(tmp/'logs'),SMTP_DISABLED='0',SMTP_STARTTLS='0',SMTP_USER='',SMTP_PASSWORD='',PYTHONDONTWRITEBYTECODE='1')
+        exe=ROOT/'gateway/.venv'/('Scripts/python.exe' if os.name=='nt' else 'bin/python');exe=str(exe) if exe.exists() else sys.executable
+        result=subprocess.run([exe,str(tmp/'account_checks.py'),'--worker',str(dest)],cwd=tmp,env=env,timeout=120)
+    print('Saved',dest if dest.exists() else 'No result produced');return result.returncode
+if __name__=='__main__':raise SystemExit(main())

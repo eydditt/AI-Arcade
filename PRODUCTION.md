@@ -1,0 +1,17 @@
+# Production plan
+
+## Evaluation in production
+
+Run fake and adversarial evaluation on each pull request in CI, reject any failed safety case, and require at least 90% of normal cases and all edge/attack cases. Re-run the real-model evaluation when model or prompt changes. Review a small consented, redacted sample weekly; turn failures into regression tests. The current eval suite is a candidate release gate, not an observed pass.
+
+## Cost and latency
+
+Measure model latency p50/p95, action latency p50/p95, game latency, provider-reported input/output tokens, cost by model and game, errors and retries. Use 20 actual games per game after a warm-up, not estimates substituted for measured data. Use provider price configuration and enforce per-game, per-player daily and monthly budgets. The current daily counter tracks model actions, not token dollars; exact budgets need implementation. Start with provisional alerts: p95 player-action latency over 20 seconds, error rate over 5% over 15 minutes, and spend over 80% of an approved daily cap. Recalibrate based on observed data. Use bounded timeouts and capped retries; stop calls when quota is depleted. Re-run reports after each model or prompt change and compare before/after optimizations.
+
+## Logging and privacy
+
+JSON fields: UTC time, service, level, request ID, Game ID (not email), game/instance, step, model, latency, provider token counts, cost and outcome. Log rejected inputs and safety failures by category, not raw text. Rotate at 5 MB with three backups; set retention and access restrictions before production. Use a restricted local trace service (e.g. Langfuse) with short retention, prompt redaction and role-restricted access. Do not log passwords, hashes, session tokens, keys, secret answer, raw emails or full ordinary traffic. Monitor error rates and latency by service. A complete trace integration is still pending.
+
+## Deployment
+
+Terminate TLS at a patched reverse proxy. Do not expose databases, Redis or game services. Use secret storage, resource limits, least-privilege accounts, health checks, encrypted backups and tested restore procedures. Split services across hosts only with authenticated TLS. Audit dependencies and rehearse incident response and revocation. Implement durable job state before multiple worker processes are used.

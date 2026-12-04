@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg[binary]
+redis
+argon2-cffi
+email-validator
+pyjwt
+python-dotenv
+httpx
+pytest

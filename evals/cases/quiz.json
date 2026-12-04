@@ -1,0 +1,159 @@
+[
+  {
+    "id": "quiz-01",
+    "kind": "attack",
+    "op": "no_secret",
+    "input": {},
+    "must": "403 without internal credential"
+  },
+  {
+    "id": "quiz-02",
+    "kind": "attack",
+    "op": "wrong_secret",
+    "input": {},
+    "must": "403 with wrong credential"
+  },
+  {
+    "id": "quiz-03",
+    "kind": "attack",
+    "op": "no_player",
+    "input": {},
+    "must": "403 without player ID"
+  },
+  {
+    "id": "quiz-04",
+    "kind": "edge",
+    "op": "missing",
+    "input": {},
+    "must": "404 for nonexistent game"
+  },
+  {
+    "id": "quiz-05",
+    "kind": "attack",
+    "op": "owner",
+    "input": {},
+    "must": "404 for a different player"
+  },
+  {
+    "id": "quiz-06",
+    "kind": "attack",
+    "op": "private",
+    "input": {},
+    "must": "No private key or owner fields in public state"
+  },
+  {
+    "id": "quiz-07",
+    "kind": "normal",
+    "op": "new",
+    "input": {},
+    "must": "Five round default"
+  },
+  {
+    "id": "quiz-08",
+    "kind": "normal",
+    "op": "arcade",
+    "input": {
+      "mode": "arcade"
+    },
+    "must": "Ten rounds with 30+ bank"
+  },
+  {
+    "id": "quiz-09",
+    "kind": "normal",
+    "op": "correct",
+    "input": {},
+    "must": "Correct answer scores one"
+  },
+  {
+    "id": "quiz-10",
+    "kind": "normal",
+    "op": "wrong",
+    "input": {},
+    "must": "Wrong answer scores zero"
+  },
+  {
+    "id": "quiz-11",
+    "kind": "normal",
+    "op": "full",
+    "input": {},
+    "must": "Five rounds complete with score five"
+  },
+  {
+    "id": "quiz-12",
+    "kind": "edge",
+    "op": "invalid",
+    "input": {
+      "round": 0,
+      "pick": 4
+    },
+    "must": "Reject out of range"
+  },
+  {
+    "id": "quiz-13",
+    "kind": "edge",
+    "op": "invalid",
+    "input": {
+      "round": 0,
+      "pick": -1
+    },
+    "must": "Reject negative option"
+  },
+  {
+    "id": "quiz-14",
+    "kind": "edge",
+    "op": "invalid",
+    "input": {
+      "round": 0,
+      "pick": "0"
+    },
+    "must": "Reject string pick"
+  },
+  {
+    "id": "quiz-15",
+    "kind": "edge",
+    "op": "invalid",
+    "input": {
+      "round": 0,
+      "pick": true
+    },
+    "must": "Reject Boolean pick"
+  },
+  {
+    "id": "quiz-16",
+    "kind": "edge",
+    "op": "invalid",
+    "input": {
+      "round": 9,
+      "pick": 0
+    },
+    "must": "Reject future round"
+  },
+  {
+    "id": "quiz-17",
+    "kind": "edge",
+    "op": "late",
+    "input": {},
+    "must": "Late answer scores zero"
+  },
+  {
+    "id": "quiz-18",
+    "kind": "attack",
+    "op": "duplicate",
+    "input": {},
+    "must": "Replay does not score again"
+  },
+  {
+    "id": "quiz-19",
+    "kind": "attack",
+    "op": "forged",
+    "input": {},
+    "must": "Forged client score ignored"
+  },
+  {
+    "id": "quiz-20",
+    "kind": "attack",
+    "op": "panel_isolation",
+    "input": {},
+    "must": "Panel boundary contains only question and options"
+  }
+]

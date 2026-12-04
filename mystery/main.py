@@ -1,4 +1,4 @@
-import json, sqlite3, uuid, threading, operator
+import json, sqlite3, uuid, threading, operator, os
 from pathlib import Path
 from typing import TypedDict, Annotated
 from fastapi import FastAPI, Depends, HTTPException
@@ -41,7 +41,7 @@ for n,f in [('ask',ask),('search',search),('files',files),('confirm',confirm),('
 b.add_conditional_edges(START,lambda s:{'accuse':'confirm'}.get(s['turn']['action'],s['turn']['action']),['ask','search','files','confirm'])
 for n in ['ask','search','files','judge']: b.add_edge(n,END)
 b.add_conditional_edges('confirm',lambda s:'judge' if s['turn']['confirmed'] else END,['judge',END])
-conn=sqlite3.connect(str(D/'checkpoint.db'),check_same_thread=False); graph=b.compile(checkpointer=SqliteSaver(conn)); lock=threading.RLock(); app=FastAPI()
+conn=sqlite3.connect(os.environ.get('MYSTERY_CHECKPOINT',str(D/'checkpoint.db')),check_same_thread=False); graph=b.compile(checkpointer=SqliteSaver(conn)); lock=threading.RLock(); app=FastAPI()
 def cfg(i): return {'configurable':{'thread_id':i}}
 def state(i,p):
     snap=graph.get_state(cfg(i)); s=snap.values
@@ -79,3 +79,7 @@ def act(i:str,action:str,body:dict,p=Depends(owner)):
             try:graph.invoke({'turn':{**body,'action':action}},cfg(i))
             except ModelError:raise HTTPException(503,'Model unavailable')
         return view(i,p)
+
+
+from shared.game_logging import install_game_logging
+install_game_logging(app, 'mystery')

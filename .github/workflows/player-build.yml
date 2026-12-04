@@ -1,0 +1,57 @@
+name: Build player installers
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            file: dist/AI-Arcade-Windows-x64.exe
+            name: windows-player
+          - os: ubuntu-22.04
+            file: dist/AI-Arcade-Linux-amd64.deb
+            name: linux-player
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 100
+    env:
+      LLM_PROVIDER: fake
+      LLM_MODEL: fake
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m pip install uv
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe')) { choco install innosetup --no-progress -y }
+      - run: python installer/build_player.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.file }}
+          if-no-files-found: error
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create draft release for clean-machine verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" artifacts/* --draft --title "AI Arcade $GITHUB_REF_NAME" --notes "Candidate Windows and Debian/Ubuntu installers. Verify installation on clean machines before publishing."

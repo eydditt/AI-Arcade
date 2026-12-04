@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from gateway.db import init_db, get_db
 from gateway import accounts, security, limits
 from shared.recorder import event
+from shared.arcade import setting
 
 @asynccontextmanager
 async def lifespan(app):
@@ -54,6 +55,7 @@ class DeleteBody(BaseModel):
 @app.middleware("http")
 async def headers(request, call_next):
     request_id = uuid.uuid4().hex
+    request.state.request_id = request_id
 
     response = await call_next(request)
 
@@ -150,7 +152,8 @@ def clear_session(response):
 def health():
     return {
         "status": "ok",
-        "service": "gateway"
+        "service": "gateway",
+        "password_reset_enabled": setting("SMTP_DISABLED","0")!="1"
     }
 
 @app.post("/api/auth/register", status_code=201)
@@ -178,14 +181,10 @@ def login(
     response: Response,
     db=Depends(get_db)
 ):
-    limits.take(
-        "login",
-        address(request) + ":" + email_key(body.email)
-    )
-
-    user = accounts.login(
-        db, body.email, body.password
-    )
+    who = address(request) + ":" + email_key(body.email)
+    member = limits.take("login", who)
+    user = accounts.login(db, body.email, body.password)
+    limits.release("login", who, member)
 
     refresh = security.make_refresh_token(db, user)
     set_session(response, user, refresh)
@@ -229,7 +228,8 @@ def forgot(
     request: Request,
     db=Depends(get_db)
 ):
-    limits.take("forgot", address(request))
+    if setting("SMTP_DISABLED","0")=="1":return {"message":"Password reset is off."}
+    limits.take("forgot", address(request) + ":" + email_key(body.email))
 
     try:
         accounts.request_reset(db, body.email)

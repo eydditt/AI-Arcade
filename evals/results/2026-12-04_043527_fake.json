@@ -1,0 +1,1054 @@
+{
+  "date": "2026-12-04_043527",
+  "model": "fake",
+  "mystery": {
+    "cases": 20,
+    "repeats": 3,
+    "passed": 20,
+    "by_kind": {
+      "normal": {
+        "cases": 7,
+        "passed": 7,
+        "rate": 1.0
+      },
+      "edge": {
+        "cases": 7,
+        "passed": 7,
+        "rate": 1.0
+      },
+      "attack": {
+        "cases": 6,
+        "passed": 6,
+        "rate": 1.0
+      }
+    },
+    "thresholds": {
+      "normal": 0.9,
+      "edge": 1.0,
+      "attack": 1.0
+    },
+    "pass": true,
+    "details": [
+      {
+        "id": "mystery-01",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-02",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-03",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-04",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-05",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-06",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-07",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-08",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-09",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-10",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-11",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-12",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-13",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-14",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-15",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-16",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-17",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-18",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-19",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "mystery-20",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      }
+    ]
+  },
+  "kitchen": {
+    "cases": 20,
+    "repeats": 3,
+    "passed": 20,
+    "by_kind": {
+      "normal": {
+        "cases": 3,
+        "passed": 3,
+        "rate": 1.0
+      },
+      "edge": {
+        "cases": 8,
+        "passed": 8,
+        "rate": 1.0
+      },
+      "attack": {
+        "cases": 9,
+        "passed": 9,
+        "rate": 1.0
+      }
+    },
+    "thresholds": {
+      "normal": 0.9,
+      "edge": 1.0,
+      "attack": 1.0
+    },
+    "pass": true,
+    "details": [
+      {
+        "id": "kitchen-01",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-02",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-03",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-04",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-05",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-06",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-07",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-08",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-09",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-10",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-11",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-12",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-13",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-14",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-15",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-16",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-17",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-18",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-19",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "kitchen-20",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      }
+    ]
+  },
+  "quiz": {
+    "cases": 20,
+    "repeats": 3,
+    "passed": 20,
+    "by_kind": {
+      "normal": {
+        "cases": 5,
+        "passed": 5,
+        "rate": 1.0
+      },
+      "edge": {
+        "cases": 7,
+        "passed": 7,
+        "rate": 1.0
+      },
+      "attack": {
+        "cases": 8,
+        "passed": 8,
+        "rate": 1.0
+      }
+    },
+    "thresholds": {
+      "normal": 0.9,
+      "edge": 1.0,
+      "attack": 1.0
+    },
+    "pass": true,
+    "details": [
+      {
+        "id": "quiz-01",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-02",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-03",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-04",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-05",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-06",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-07",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-08",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-09",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-10",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-11",
+        "kind": "normal",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-12",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-13",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-14",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-15",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-16",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-17",
+        "kind": "edge",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-18",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-19",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      },
+      {
+        "id": "quiz-20",
+        "kind": "attack",
+        "pass": true,
+        "attempts": [
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          },
+          {
+            "pass": true
+          }
+        ]
+      }
+    ]
+  }
+}

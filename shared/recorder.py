@@ -7,8 +7,9 @@ from pathlib import Path
 
 CALLS = []
 
-log_dir = Path(__file__).resolve().parent.parent / "logs"
-log_dir.mkdir(exist_ok=True)
+import os
+log_dir = Path(os.environ.get("ARCADE_LOG_DIR", str(Path(__file__).resolve().parent.parent / "logs")))
+log_dir.mkdir(parents=True,exist_ok=True)
 
 def event(service, step, outcome="ok", **fields):
     logger = logging.getLogger("arcade." + service)
@@ -58,6 +59,19 @@ def record(game, step, started, input_tokens,
         "retries": retries
     }
 
+    from shared.arcade import setting
+    import math
+    row["cost_usd"] = None
+    try:
+        ip,op=float(setting("PRICE_INPUT_PER_M","0")),float(setting("PRICE_OUTPUT_PER_M","0"))
+        if model=="fake":row["cost_usd"]=0.0
+        elif input_tokens is not None and output_tokens is not None and all(math.isfinite(v) and v>=0 for v in (ip,op)) and (ip or op or os.getenv("ARCADE_ALLOW_ZERO_PRICING")=="1"):
+            row["cost_usd"]=(input_tokens*ip+output_tokens*op)/1_000_000
+    except (ValueError,TypeError):pass
+    try:
+        from shared.game_logging import context
+        row.update({k:v for k,v in context.get().items() if k not in row})
+    except ImportError: pass
     CALLS.append(row)
 
     event(game, step, outcome, **{

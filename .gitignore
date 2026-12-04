@@ -23,3 +23,11 @@ frontend/.output/
 frontend/.nuxt/
 *.db-shm
 *.db-wal
+.env.*
+!.env.example
+.arcade-submission-backup/
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+reports/partial/
+dist/

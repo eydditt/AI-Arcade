@@ -1,16 +1,18 @@
 import time
 import uuid
-import redis
+# Redis is loaded only in developer mode.
 
 from datetime import datetime, timezone
 from fastapi import HTTPException
 from shared.arcade import setting
 from gateway import config
 
-client = redis.Redis.from_url(
-    setting("REDIS_URL"),
-    decode_responses=True
-)
+from gateway.memory_limits import MemoryLimits
+memory = MemoryLimits() if setting("REDIS_URL")=="memory://" else None
+if memory:client=None
+else:
+    import redis
+    client=redis.Redis.from_url(setting("REDIS_URL"),decode_responses=True)
 
 SLIDING_WINDOW = """
 local key = KEYS[1]
@@ -44,27 +46,35 @@ def too_many(wait, message="Too many requests. Please wait."):
 def take(rule, who):
     cap, window = config.LIMITS[rule]
 
-    wait = client.eval(
+    member = uuid.uuid4().hex
+    wait = memory.take(rule,who,member) if memory else client.eval(
         SLIDING_WINDOW,
         1,
         f"arcade:limit:{rule}:{who}",
         time.time(),
         window,
         cap,
-        uuid.uuid4().hex
+        member
     )
 
     if wait:
         raise too_many(wait)
+    return member
+
+def release(rule, who, member):
+    if memory:memory.release(rule,who,member)
+    else:client.zrem(f"arcade:limit:{rule}:{who}", member)
 
 def take_daily_model_action(player_id):
     date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     key = f"arcade:daily:{player_id}:{date}"
 
-    with client.pipeline(transaction=True) as pipe:
-        pipe.incr(key)
-        pipe.expire(key, 86400)
-        count, _ = pipe.execute()
+    if memory:count=memory.increment_daily(player_id,date)
+    else:
+        with client.pipeline(transaction=True) as pipe:
+            pipe.incr(key)
+            pipe.expire(key,86400)
+            count,_=pipe.execute()
 
     if count > config.DAILY_MODEL_ACTIONS:
         raise too_many(3600, "Daily model action budget reached.")

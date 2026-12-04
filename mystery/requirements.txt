@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+langchain
+langgraph
+langgraph-checkpoint-sqlite
+langchain-google-genai
+langchain-openai==1.8.6
+litellm==1.112.1
+python-dotenv
+httpx
+pytest

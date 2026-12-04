@@ -1,0 +1,20 @@
+FROM python:3.11-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OTEL_SDK_DISABLED=true CREWAI_DISABLE_TELEMETRY=true ANONYMIZED_TELEMETRY=False
+COPY gateway/requirements.txt /tmp/gateway.txt
+COPY mystery/requirements.txt /tmp/mystery.txt
+COPY kitchen/requirements.txt /tmp/kitchen.txt
+COPY quiz/requirements.txt /tmp/quiz.txt
+RUN for service in gateway mystery kitchen quiz; do python -m venv /opt/venvs/$service && /opt/venvs/$service/bin/pip install --no-cache-dir -r /tmp/$service.txt || exit 1; done
+COPY shared shared
+COPY gateway gateway
+COPY mystery mystery
+COPY kitchen kitchen
+COPY quiz quiz
+COPY scripts/run_services.py scripts/run_services.py
+COPY evals evals
+RUN mkdir -p /data /app/logs && useradd --create-home arcade && chown -R arcade:arcade /app /data
+USER arcade
+ENV MYSTERY_CHECKPOINT=/data/checkpoint.db
+EXPOSE 8100
+CMD ["python","scripts/run_services.py"]

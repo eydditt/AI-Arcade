@@ -1,4 +1,4 @@
-import re,uuid
+import re,uuid,json
 import httpx
 from fastapi import APIRouter,Depends,Request,HTTPException
 from sqlalchemy import select,func
@@ -14,11 +14,17 @@ async def forward(game:str,path:str,request:Request,user=Depends(player),db=Depe
     if game not in allowed:raise HTTPException(404,'Game not found')
     valid=(path=='games' and request.method=='POST') or (re.fullmatch(r'games/[a-f0-9]{32}',path) and request.method=='GET') or (request.method=='POST' and any(re.fullmatch(r'games/[a-f0-9]{32}/'+a,path) for a in allowed[game]))
     if not valid:raise HTTPException(404,'Unknown endpoint')
-    limits.take('new_game' if path=='games' else 'action',user.game_id)
-    if request.method=='POST':limits.take_daily_model_action(user.game_id)
+    limits.take('new_game' if path=='games' else 'poll' if request.method=='GET' else 'action',user.game_id)
+    raw=await request.body()
+    if len(raw)>16384:raise HTTPException(413,'Request too large')
+    try: body=json.loads(raw or b'{}')
+    except ValueError:raise HTTPException(400,'Invalid JSON') from None
+    if not isinstance(body,dict):raise HTTPException(400,'Invalid JSON object')
+    model_action=request.method=='POST' and ((game=='mystery' and path.endswith('/ask')) or (game=='quiz' and (path=='games' or path.endswith('/answer'))) or (game=='kitchen' and path.endswith('/cook') and body.get('op','submit')=='submit'))
+    if model_action:limits.take_daily_model_action(user.game_id)
     try:
         async with httpx.AsyncClient(timeout=90) as c:
-            r=await c.request(request.method,config.GAME_URLS[game]+'/'+path,content=await request.body(),headers={'Content-Type':'application/json','X-Internal-Secret':setting('INTERNAL_SECRET'),'X-Player-ID':user.game_id,'X-Request-ID':uuid.uuid4().hex})
+            r=await c.request(request.method,config.GAME_URLS[game]+'/'+path,content=raw,headers={'Content-Type':'application/json','X-Internal-Secret':setting('INTERNAL_SECRET'),'X-Player-ID':user.game_id,'X-Request-ID':request.state.request_id})
         if r.status_code>=400:raise HTTPException(r.status_code if r.status_code<500 else 503,'Game request rejected or unavailable')
         data=r.json()
     except (httpx.HTTPError,ValueError):raise HTTPException(503,'Game unavailable') from None

@@ -1,0 +1,75 @@
+"""Common provider call boundary with measured usage and optional benchmark guard.
+
+A budget is an application-side conservative estimate, not a provider hard credit limit.
+No prompts or credentials are written to metrics.
+"""
+import json, math, os, threading, time
+from shared.arcade import setting
+from shared.recorder import record
+
+class MeterError(RuntimeError):pass
+_lock=threading.RLock();_reserved=0.0;_spent=0.0;_calls=0;_halt=False
+
+def pricing():
+    vals=tuple(float(setting(k,'0')) for k in ('PRICE_INPUT_PER_M','PRICE_OUTPUT_PER_M'))
+    if any(not math.isfinite(v) or v<0 for v in vals):raise MeterError('Invalid pricing')
+    return vals
+
+def reserve(params):
+    global _reserved,_calls
+    if 'ARCADE_BENCHMARK_MAX_USD' not in os.environ:return None
+    ip,op=pricing();cap=float(os.environ['ARCADE_BENCHMARK_MAX_USD']);max_calls=int(os.getenv('ARCADE_BENCHMARK_MAX_CALLS','2000'))
+    # Upper estimate from UTF-8 message/tool bytes plus fixed framing allowance.
+    # Provider-side retries/cache/reasoning billing can differ; provider quota is the hard cap.
+    count=len(json.dumps({'messages':params.get('messages'),'tools':params.get('tools')},default=str,ensure_ascii=False).encode('utf-8'))+2048
+    out=max(int(params.get('max_tokens') or 1024),int(params.get('max_completion_tokens') or 0))
+    estimate=(count*ip+out*op)/1e6
+    with _lock:
+        if _halt or _calls>=max_calls or _spent+_reserved+estimate>cap:raise MeterError('Benchmark budget/call limit reached')
+        _calls+=1;_reserved+=estimate
+    return estimate
+
+def settle(hold,usage,ok):
+    global _reserved,_spent,_halt
+    if hold is None:return
+    ip,op=pricing();it,ot=usage
+    with _lock:
+        _reserved=max(0,_reserved-hold)
+        if it is None or ot is None:
+            _halt=True # unknown charge; refuse subsequent benchmark requests
+        else:
+            _spent+=(it*ip+ot*op)/1e6
+            if _spent>float(os.environ['ARCADE_BENCHMARK_MAX_USD']):_halt=True
+
+def usage_of(response):
+    usage=getattr(response,'usage',None)
+    if usage is None and isinstance(response,dict):usage=response.get('usage')
+    def value(name):
+        n=usage.get(name) if isinstance(usage,dict) else getattr(usage,name,None)
+        return n if isinstance(n,int) and n>=0 else None
+    return value('prompt_tokens'),value('completion_tokens')
+
+def params_for(params):
+    p=dict(params);p['num_retries']=0;p['timeout']=45;p['stream']=False
+    if not p.get('max_tokens') and not p.get('max_completion_tokens'):p['max_tokens']=1024
+    if os.getenv('ARCADE_OUTPUT_CAP'):
+        limit=int(os.environ['ARCADE_OUTPUT_CAP'])
+        for k in ('max_tokens','max_completion_tokens'):
+            if p.get(k):p[k]=min(int(p[k]),limit)
+    return p
+
+def call(game,step,**params):
+    import litellm
+    p=params_for(params);model=p['model'];hold=reserve(p);started=time.time();usage=(None,None);ok=False
+    try:
+        response=litellm.completion(**p);usage=usage_of(response);ok=True;return response
+    finally:
+        settle(hold,usage,ok);record(game,step,started,*usage,model,outcome='ok' if ok else 'error')
+
+async def acall(game,step,**params):
+    import litellm
+    p=params_for(params);model=p['model'];hold=reserve(p);started=time.time();usage=(None,None);ok=False
+    try:
+        response=await litellm.acompletion(**p);usage=usage_of(response);ok=True;return response
+    finally:
+        settle(hold,usage,ok);record(game,step,started,*usage,model,outcome='ok' if ok else 'error')

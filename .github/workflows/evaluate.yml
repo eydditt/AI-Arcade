@@ -1,0 +1,17 @@
+name: Fake model evaluation
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  fake-evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LLM_PROVIDER: fake
+      LLM_MODEL: fake
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose build backend
+      - run: docker compose run --rm --no-deps --entrypoint python backend evals/run.py --model fake

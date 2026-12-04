@@ -27,7 +27,8 @@ async def writer(index):
     from google.adk.models.lite_llm import LiteLlm
     opts={'model':m.qualified_model(),'api_key':m.api_key}
     if m.base_url:opts['api_base']=m.base_url
-    a=Agent(name='writer',model=LiteLlm(**opts),instruction='Generate a general knowledge question as JSON with question, four distinct options, correct zero-based index.')
+    from quiz.tracked_llm import tracked_model
+    a=Agent(name='writer',model=tracked_model('writer',opts),instruction='Generate a general knowledge question as JSON with question, four distinct options, correct zero-based index.')
     result=await run_agent(a,'Create a question on this seed subject, without copying the options: '+q)
     out=Question.model_validate_json(result['writer'].strip().removeprefix('```json').removesuffix('```').strip())
     if len({x.strip().casefold() for x in out.options})!=4 or not out.question.strip():raise ValueError('Invalid question')
@@ -49,7 +50,8 @@ async def panel(q):
     from google.adk.models.lite_llm import LiteLlm
     opts={'model':m.qualified_model(),'api_key':m.api_key}
     if m.base_url:opts['api_base']=m.base_url
-    agents=[Agent(name=n,model=LiteLlm(**opts),instruction=PERSONAS[n]+' Independently answer ONLY this question data. Return JSON with pick (zero-based integer). '+prompt,include_contents='none') for n in names]
+    from quiz.tracked_llm import tracked_model
+    agents=[Agent(name=n,model=tracked_model(n,opts),instruction=PERSONAS[n]+' Independently answer ONLY this question data. Return JSON with pick (zero-based integer). '+prompt,include_contents='none') for n in names]
     result=await run_agent(ParallelAgent(name='panel',sub_agents=agents),prompt)
     return {n:Pick.model_validate_json(result[n].strip().removeprefix('```json').removesuffix('```').strip()).pick for n in names}
 app=FastAPI();games={};lock=asyncio.Lock()
@@ -84,3 +86,7 @@ async def answer(i:str,body:dict,p=Depends(owner)):
         if new_g['round']==g['total_rounds']:new_g['status']='finished';new_g['question']=None
         else:await next_round(new_g)
         games[i]=new_g;return view(i,p)
+
+
+from shared.game_logging import install_game_logging
+install_game_logging(app, 'quiz')

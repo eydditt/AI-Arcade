@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+crewai
+litellm==1.112.1
+python-dotenv
+httpx
+pytest

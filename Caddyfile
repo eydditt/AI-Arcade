@@ -1,0 +1,11 @@
+{
+    auto_https disable_redirects
+}
+https://localhost:8443 {
+    tls internal
+    header Strict-Transport-Security "max-age=31536000"
+    reverse_proxy frontend:3100
+}
+http://localhost:8080 {
+    redir https://localhost:8443{uri} 308
+}

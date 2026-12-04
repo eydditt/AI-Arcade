@@ -27,6 +27,7 @@ LIMITS = {
     "register": (10, 3600),
     "forgot": (3, 3600),
     "action": (30, 60),
+    "poll": (120, 60),
     "new_game": (10, 3600),
     "leaderboard": (30, 60)
 }

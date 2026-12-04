@@ -78,7 +78,7 @@ class ModelAdapter:
                 time.time() - started, 0.0
             )
 
-        import litellm
+        from shared.meter import call
 
         model = self.qualified_model()
 
@@ -100,7 +100,7 @@ class ModelAdapter:
             params["api_base"] = self.base_url
 
         try:
-            response = litellm.completion(**params)
+            response = call(game, step, **params)
             text = response.choices[0].message.content
 
             if not isinstance(text, str) or not text.strip():
@@ -122,10 +122,7 @@ class ModelAdapter:
                     )
                 ) / 1000000
 
-            record(
-                game, step, started,
-                input_tokens, output_tokens, model
-            )
+            # Provider call is metered at the shared boundary.
 
             return ModelResponse(
                 text, model,
@@ -134,11 +131,7 @@ class ModelAdapter:
             )
 
         except Exception:
-            record(
-                game, step, started,
-                None, None, model,
-                outcome="error"
-            )
+            # The provider call boundary records failed attempts.
 
             raise ModelError(
                 "Model unavailable. Please try again."
