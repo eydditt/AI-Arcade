@@ -33,3 +33,4 @@ reports/partial/
 dist/
 arcade_latest.zip
 arcade_changes.patch
+.env.compose-check

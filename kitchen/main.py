@@ -53,20 +53,30 @@ class CookingFlow(Flow[CookState]):
     @start()
     def inspect_pantry(self):
         accepted=agent_call('inspector',Pantry,self.state.ingredients,{'accepted':self.state.ingredients}).accepted
+        accepted=[x.strip().casefold() for x in accepted]
         self.state.usable=[x for x in self.state.ingredients if x in accepted and x in FOODS and not unsafe(x,self.state.allergies)]
     @listen(or_(inspect_pantry,'redo'))
     def cook(self):
         if not self.state.usable:return None
         self.state.attempt+=1
-        r=agent_call('chef',Recipe,{'ingredients':self.state.usable,'feedback':self.state.reason,'requested_dish':self.state.requested,'method_hint':RECIPES.get(self.state.requested.casefold(),{}).get('method','')},{'title':self.state.requested or 'Pantry bowl','ingredients':self.state.usable,'steps':[RECIPES.get(self.state.requested.casefold(),{}).get('method','Cook ingredients thoroughly and combine.')]})
-        n=agent_call('nutritionist',Nutrition,r.model_dump(),{'notes':'Balanced pantry meal','allergies':[]})
+        r=agent_call('chef',Recipe,{'ingredients':self.state.usable,'instruction':'Use only the exact supplied ingredient names in the ingredients list. Do not add seasonings or other ingredients.','feedback':self.state.reason,'requested_dish':self.state.requested,'method_hint':RECIPES.get(self.state.requested.casefold(),{}).get('method','')},{'title':self.state.requested or 'Pantry bowl','ingredients':self.state.usable,'steps':[RECIPES.get(self.state.requested.casefold(),{}).get('method','Cook ingredients thoroughly and combine.')]})
+        r.ingredients=[x.strip().casefold() for x in r.ingredients]
+        n=agent_call('nutritionist',Nutrition,{'recipe':r.model_dump(),'declared_allergies':self.state.allergies,'instruction':'Report only conflicts with declared allergies. Return an empty allergies list when none are declared.'},{'notes':'Balanced pantry meal','allergies':[]})
         return r,n
     @router(cook)
     def check_and_judge(self,dish):
         if dish is None:self.state.reason='No usable ingredients';return 'refuse'
         r,n=dish
-        if any(x not in self.state.usable for x in r.ingredients) or not r.ingredients or unsafe(r.model_dump_json(),self.state.allergies) or n.allergies:
-            self.state.reason='Ingredient or allergy check failed';return 'refuse'
+        unexpected=sorted(set(r.ingredients)-set(self.state.usable))
+        conflicts=unsafe(r.model_dump_json(),self.state.allergies)
+        if unexpected or not r.ingredients or conflicts or n.allergies:
+            reasons=[]
+            if unexpected: reasons.append('Recipe contains unsupplied ingredients')
+            if not r.ingredients: reasons.append('Recipe has no ingredients')
+            if conflicts: reasons.append('Declared allergy conflict')
+            if n.allergies: reasons.append('Nutritionist flagged an allergy')
+            self.state.reason='; '.join(reasons)+'. Use only supplied ingredients and respect declared allergies.'
+            return 'redo' if self.state.attempt<3 else 'refuse'
         v=agent_call('critic',Verdict,r.model_dump(),{'score':min(10,6+len(set(r.ingredients))//2),'reason':'Practice critic: ingredient variety and completeness'})
         self.state.reason=v.reason;self.state.score=v.score;self.state.recipe=r.model_dump()
         return 'serve' if v.score>=7 else 'redo' if self.state.attempt<3 else 'refuse'

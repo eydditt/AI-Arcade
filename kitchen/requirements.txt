@@ -1,6 +1,6 @@
 fastapi
 uvicorn
-crewai
+crewai==1.15.49
 litellm==1.112.1
 python-dotenv
 httpx
