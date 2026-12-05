@@ -65,8 +65,8 @@ jobs:
           for service in gateway mystery kitchen quiz; do
             echo "Auditing $service/requirements.txt"
             pip-audit --requirement "$service/requirements.txt" --format json \
-              > "verification-reports/pip-audit-\${service}.json" \
-              2> "verification-reports/pip-audit-\${service}.stderr"
+              > "verification-reports/pip-audit-${service}.json" \
+              2> "verification-reports/pip-audit-${service}.stderr"
             status=$?
             echo "$service=$status" | tee -a verification-reports/pip-audit-status.txt
           done
@@ -89,7 +89,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: security-verification-\${{ github.run_number }}
+          name: security-verification-${{ github.run_number }}
           path: |
             verification-reports/
             evals/results/accounts_*.json
@@ -99,8 +99,8 @@ jobs:
       - name: Summarize and enforce verification results
         if: always()
         env:
-          ACCOUNT_RESULT: \${{ steps.account_checks.outcome }}
-          SECRET_RESULT: \${{ steps.secret_scan.outcome }}
+          ACCOUNT_RESULT: ${{ steps.account_checks.outcome }}
+          SECRET_RESULT: ${{ steps.secret_scan.outcome }}
         shell: bash
         run: |
           cat verification-reports/npm-audit-status.txt
