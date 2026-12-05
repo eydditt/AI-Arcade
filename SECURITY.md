@@ -16,7 +16,7 @@ The application implements:
 
 The latest committed fake-model evaluation is verified by GitHub Actions: 60 of 60 evaluation cases passed across the three games (20 per game). The runner uses three repetitions per case by default. This verifies the tested application logic and security boundaries under the fake provider; it does not establish real-model quality or production security.
 
-The repository also contains `python scripts/account_checks.py` for isolated account-flow checks. A fresh result from that script against the current source should be retained before claiming a current account-test pass.
+The isolated account suite was rerun against the current source in GitHub Actions on 5 December 2026: **24 of 24 checks passed**. Coverage includes anonymous access rejection, input validation, Argon2id password storage, secure cookies, login throttling, token tampering, refresh rotation/replay, password reset, username changes and account deletion. The tests use an isolated SQLite database and do not alter real accounts. [Security verification run](https://github.com/eydditt/AI-Arcade/actions/runs/47525040987).
 
 ## 2. HTTPS deployment
 
@@ -119,52 +119,44 @@ The current `scripts/smoke.py` checks the public boundary. It is not a comprehen
 - Internal service credentials are not exposed to the browser.
 - Production logs must not contain passwords, tokens, API keys or hidden game answers.
 
-The latest terminal evidence reviewed for this documentation update did not include a completed Gitleaks run or a completed `python scripts/scan_secrets.py` result. Secret scanning must therefore remain unverified until a fresh scan is run against the current source and reachable Git history. Do not publish raw scanner output if it contains sensitive values.
+The repository's targeted `python scripts/scan_secrets.py` completed successfully in GitHub Actions on 5 December 2026. It reported: `PASS: no matching local secrets/runtime files found` after checking tracked files and reachable Git history. The scanner checks configured local secret values when a local `.env` is present, common `sk-`-style API-key patterns, and tracked runtime database files. This is a targeted project scanner, not a substitute for a full entropy-based Gitleaks review. Do not publish raw scanner output if it contains sensitive values. [Security verification run](https://github.com/eydditt/AI-Arcade/actions/runs/47525040987).
 
 ## 6. Dependency security
 
-Audit evidence captured on 5 December 2026:
-
-### Python installed environments
-
-The four installed service environments were audited with pip-audit after upgrading their packaging tools to pip 26.3 and setuptools 84.2.1.
-
-| Environment | Result after upgrade |
-|---|---|
-| gateway | No known vulnerabilities found |
-| mystery | No known vulnerabilities found |
-| kitchen | No known vulnerabilities found |
-| quiz | No known vulnerabilities found |
-
-These results apply to the installed packages in those local environments at the time of the scan.
-
-### Python requirements files
-
-| Requirements file | Result |
-|---|---|
-| gateway/requirements.txt | No known vulnerabilities found |
-| mystery/requirements.txt | No known vulnerabilities found |
-| quiz/requirements.txt | No known vulnerabilities found |
-| kitchen/requirements.txt | Audit could not complete: dependency resolution conflict |
-
-The kitchen requirements audit failed because the pinned CrewAI and LiteLLM requirements on lines 3 and 4 could not be resolved together by pip. This is not a clean audit result; resolve the conflict and rerun the requirements-file audit.
+Fresh CI audit evidence captured on 5 December 2026 using the committed frontend lockfile and current Python service requirements.
 
 ### Node dependencies
 
-A captured `npm audit --omit=dev` run before the latest committed dependency overrides reported 10 vulnerabilities (9 moderate and 1 high), involving the transitive `tar` and `minimatch` dependency paths.
+Both audits completed successfully with **zero known vulnerabilities**:
 
-The current committed frontend package configuration adds overrides for `tar@8.1.2` and `minimatch@11.0.10`. A post-override npm audit result has not yet been captured, so the current Node dependency audit is not marked as passed or cleared.
+| Audit | Info | Low | Moderate | High | Critical | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Full frontend dependency tree | 0 | 0 | 0 | 0 | 0 | **0** |
+| Production-only frontend dependencies | 0 | 0 | 0 | 0 | 0 | **0** |
 
-### Required follow-up
+The current frontend manifest pins overrides for `tar@8.1.2` and `minimatch@11.0.10`. The full and production npm audits were run after `npm ci` against the committed `frontend/package-lock.json`. This clean result supersedes the earlier pre-override audit finding of 10 vulnerabilities (9 moderate, 1 high).
 
-- Run `npm audit` and `npm audit --omit=dev` against the current committed lockfile and retain the results.
-- Resolve the kitchen requirements conflict and rerun `pip-audit -r kitchen/requirements.txt`.
-- Run `pip-audit` against the current requirements files after any dependency changes.
-- Run `python scripts/scan_secrets.py` and review the reachable Git history before submission.
-- Rerun isolated account checks and authenticated response checks against the current source.
-- Review relevant upstream advisories before release.
+### Python requirements files
 
-Do not use `npm audit fix --force` blindly. Record audit findings honestly; an audit that could not resolve dependencies is not a pass.
+All four service requirements audits completed successfully under Python 3.11. Across the resolved dependency sets, 352 package entries were checked and no known vulnerabilities were reported.
+
+| Requirements file | Resolved package entries | Known vulnerabilities |
+|---|---:|---:|
+| `gateway/requirements.txt` | 33 | **0** |
+| `mystery/requirements.txt` | 100 | **0** |
+| `kitchen/requirements.txt` | 132 | **0** |
+| `quiz/requirements.txt` | 87 | **0** |
+| **Total** | **352** | **0** |
+
+The earlier Kitchen resolver conflict did not reproduce in this clean CI environment: the current `crewai==1.15.49` and `litellm==1.112.1` requirements resolved successfully for this audit.
+
+### Reproducible CI checks
+
+The repository now includes the `Security verification` GitHub Actions workflow. It runs on pull requests targeting `main` and pushes to `main`, installs the locked frontend dependencies, audits full and production Node dependency trees, audits all four Python requirements files, runs isolated account checks and scans tracked files plus reachable Git history. Audit reports and the account-test JSON are uploaded as a 14-day workflow artifact.
+
+Latest successful run: [Security verification — 5 December 2026](https://github.com/eydditt/AI-Arcade/actions/runs/47525040987).
+
+These are point-in-time results from the package versions resolved by the audit. They do not guarantee that future releases or undisclosed vulnerabilities are absent. Rerun the workflow after dependency changes and before release.
 
 ## 7. Limitations
 

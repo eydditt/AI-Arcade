@@ -10,19 +10,19 @@ This checklist distinguishes completed evidence from work that remains unverifie
 - Docker registration and normal gameplay for all three games were exercised using the fake model.
 - Local TLS testing on 4 December 2026 recorded HTTP redirect, HTTPS health/header and network-capture evidence. The local CA certificate validation used a best-effort revocation option; full revocation checking was not verified. See SECURITY.md.
 
-## Dependency audit evidence (5 December 2026)
+## Security and dependency verification (5 December 2026)
 
-- Installed Python environments for gateway, mystery, kitchen and quiz reported no known vulnerabilities after pip and setuptools were upgraded in those environments.
-- Requirements-file audits for gateway, mystery and quiz reported no known vulnerabilities.
-- The kitchen requirements-file audit did not complete because pip could not resolve the pinned CrewAI and LiteLLM dependency constraints. This is unresolved, not a pass.
-- A captured pre-override `npm audit --omit=dev` reported 10 vulnerabilities (9 moderate, 1 high). The current frontend manifest includes overrides for `tar@8.1.2` and `minimatch@11.0.10`, but a post-override audit result has not been captured. Current Node dependency clearance is unverified.
+- Full frontend npm audit: **0 vulnerabilities**.
+- Production-only frontend npm audit: **0 vulnerabilities**.
+- Python `pip-audit`: **0 known vulnerabilities** across 352 resolved dependency entries: gateway 33, mystery 100, kitchen 132 and quiz 87.
+- The previous Kitchen requirements resolver conflict did not reproduce in the clean Python 3.11 CI runner; all four current requirements files resolved and audited successfully.
+- Isolated account security checks: **24/24 passed**, including login throttling, password hashing, secure cookies, token tampering, refresh rotation/replay, password reset and account deletion.
+- Targeted `scripts/scan_secrets.py`: **passed** against tracked files and reachable Git history; no matching local secrets/runtime files were found.
+- The repeatable `Security verification` workflow is merged into `main` and runs for pull requests to `main` and pushes to `main`. [Successful verification run](https://github.com/eydditt/AI-Arcade/actions/runs/47525040987).
 
 ## Remaining work / limitations
 
-- Run `npm audit` and `npm audit --omit=dev` against the current committed lockfile and record the results.
-- Resolve the kitchen requirements conflict and rerun the requirements-file audit.
-- Run a fresh secret scan (`python scripts/scan_secrets.py` and/or Gitleaks) against current source and reachable Git history; retain evidence without publishing secret values.
-- Rerun isolated account checks and any required authenticated response scanning against the current source. The smoke test is a public-boundary check, not a comprehensive authenticated response scan.
+- A comprehensive authenticated response scanner or independent penetration test remains outstanding; the public smoke check and isolated account suite cover selected boundaries only.
 - Real-model benchmark: provider-call instrumentation exists, but a warm-up plus 20 measured real games per game, optimization comparison and generated benchmark reports remain outstanding. Confirm provider pricing, available quota and an approved budget before any paid run.
 - Actual provider switching and cross-provider validation remain to be demonstrated.
 - Genuine Mystery response streaming is not implemented.
