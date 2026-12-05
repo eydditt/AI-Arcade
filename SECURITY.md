@@ -16,7 +16,7 @@ The application implements:
 
 The latest committed fake-model evaluation is verified by GitHub Actions: 60 of 60 evaluation cases passed across the three games (20 per game). The runner uses three repetitions per case by default. This verifies the tested application logic and security boundaries under the fake provider; it does not establish real-model quality or production security.
 
-The isolated account suite was rerun against the current source in GitHub Actions on 5 December 2026: **24 of 24 checks passed**. Coverage includes anonymous access rejection, input validation, Argon2id password storage, secure cookies, login throttling, token tampering, refresh rotation/replay, password reset, username changes and account deletion. The tests use an isolated SQLite database and do not alter real accounts. [Security verification run](https://github.com/eydditt/AI-Arcade/actions/runs/47525040987).
+The isolated account suite was rerun against the current source in GitHub Actions on 5 December 2026: **24 of 24 checks passed**. Coverage includes anonymous access rejection, input validation, Argon2id password storage, secure cookies, login throttling, token tampering, refresh rotation/replay, password reset, username changes and account deletion. The tests use an isolated SQLite database and do not alter real accounts. [Security verification run](https://github.com/eydditt/AI-Arcade/actions/runs/47552133949).
 
 ## 2. HTTPS deployment
 
@@ -119,7 +119,7 @@ The current `scripts/smoke.py` checks the public boundary. It is not a comprehen
 - Internal service credentials are not exposed to the browser.
 - Production logs must not contain passwords, tokens, API keys or hidden game answers.
 
-The repository's targeted `python scripts/scan_secrets.py` completed successfully in GitHub Actions on 5 December 2026. It reported: `PASS: no matching local secrets/runtime files found` after checking tracked files and reachable Git history. The scanner checks configured local secret values when a local `.env` is present, common `sk-`-style API-key patterns, and tracked runtime database files. This is a targeted project scanner, not a substitute for a full entropy-based Gitleaks review. Do not publish raw scanner output if it contains sensitive values. [Security verification run](https://github.com/eydditt/AI-Arcade/actions/runs/47525040987).
+The repository's targeted `python scripts/scan_secrets.py` completed successfully in GitHub Actions on 5 December 2026. It reported: `PASS: no matching local secrets/runtime files found` after checking tracked files and reachable Git history. The scanner checks configured local secret values when a local `.env` is present, common `sk-`-style API-key patterns, and tracked runtime database files. This is a targeted project scanner, not a substitute for a full entropy-based Gitleaks review. Do not publish raw scanner output if it contains sensitive values. [Security verification run](https://github.com/eydditt/AI-Arcade/actions/runs/47552133949).
 
 ## 6. Dependency security
 
@@ -154,7 +154,7 @@ The earlier Kitchen resolver conflict did not reproduce in this clean CI environ
 
 The repository now includes the `Security verification` GitHub Actions workflow. It runs on pull requests targeting `main` and pushes to `main`, installs the locked frontend dependencies, audits full and production Node dependency trees, audits all four Python requirements files, runs isolated account checks and scans tracked files plus reachable Git history. Audit reports and the account-test JSON are uploaded as a 14-day workflow artifact.
 
-Latest successful run: [Security verification — 5 December 2026](https://github.com/eydditt/AI-Arcade/actions/runs/47525040987).
+Latest successful run: [Security verification — 5 December 2026](https://github.com/eydditt/AI-Arcade/actions/runs/47552133949).
 
 These are point-in-time results from the package versions resolved by the audit. They do not guarantee that future releases or undisclosed vulnerabilities are absent. Rerun the workflow after dependency changes and before release.
 
