@@ -16,7 +16,7 @@ The application implements:
 
 The latest committed fake-model evaluation is verified by GitHub Actions: 60 of 60 evaluation cases passed across the three games (20 per game). The runner uses three repetitions per case by default. This verifies the tested application logic and security boundaries under the fake provider; it does not establish real-model quality or production security.
 
-The repository also contains \`python scripts/account_checks.py\` for isolated account-flow checks. A fresh result from that script against the current source should be retained before claiming a current account-test pass.
+The repository also contains `python scripts/account_checks.py` for isolated account-flow checks. A fresh result from that script against the current source should be retained before claiming a current account-test pass.
 
 ## 2. HTTPS deployment
 
@@ -59,11 +59,11 @@ Both tests used deliberately invalid, disposable login credentials.
 
 Capture filter:
 
-\`\`\`bash
+```bash
 tcpdump -i any -nn -s 0 -A "tcp dst port 3100"
-\`\`\`
+```
 
-An HTTP POST request was sent directly to the Docker frontend at \`/api/auth/login\`. The request headers, email and dummy password were readable in the captured network packets.
+An HTTP POST request was sent directly to the Docker frontend at `/api/auth/login`. The request headers, email and dummy password were readable in the captured network packets.
 
 ![HTTP plaintext login capture](docs/evidence/http-plaintext.jpeg)
 
@@ -71,9 +71,9 @@ An HTTP POST request was sent directly to the Docker frontend at \`/api/auth/log
 
 Capture filter:
 
-\`\`\`bash
+```bash
 tcpdump -i any -nn -s 0 -A "tcp port 8443"
-\`\`\`
+```
 
 An equivalent login request was sent through the HTTPS reverse proxy. The captured packets contained encrypted data rather than a readable password or JSON request body.
 
@@ -110,16 +110,16 @@ The public-boundary smoke test passed all eight checks:
 
 Registration and normal gameplay for all three games were also tested using the fake model inside Docker.
 
-The current \`scripts/smoke.py\` checks the public boundary. It is not a comprehensive authenticated response scanner and no longer has an \`--internal\` option.
+The current `scripts/smoke.py` checks the public boundary. It is not a comprehensive authenticated response scanner and no longer has an `--internal` option.
 
 ## 5. Secret management
 
-- \`.env\` and other private environment files are excluded from Git.
-- Local virtual environments, caches, databases, logs and runtime files are excluded by \`.gitignore\`.
+- `.env` and other private environment files are excluded from Git.
+- Local virtual environments, caches, databases, logs and runtime files are excluded by `.gitignore`.
 - Internal service credentials are not exposed to the browser.
 - Production logs must not contain passwords, tokens, API keys or hidden game answers.
 
-The latest terminal evidence reviewed for this documentation update did not include a completed Gitleaks run or a completed \`python scripts/scan_secrets.py\` result. Secret scanning must therefore remain unverified until a fresh scan is run against the current source and reachable Git history. Do not publish raw scanner output if it contains sensitive values.
+The latest terminal evidence reviewed for this documentation update did not include a completed Gitleaks run or a completed `python scripts/scan_secrets.py` result. Secret scanning must therefore remain unverified until a fresh scan is run against the current source and reachable Git history. Do not publish raw scanner output if it contains sensitive values.
 
 ## 6. Dependency security
 
@@ -151,20 +151,20 @@ The kitchen requirements audit failed because the pinned CrewAI and LiteLLM requ
 
 ### Node dependencies
 
-A captured \`npm audit --omit=dev\` run before the latest committed dependency overrides reported 10 vulnerabilities (9 moderate and 1 high), involving the transitive \`tar\` and \`minimatch\` dependency paths.
+A captured `npm audit --omit=dev` run before the latest committed dependency overrides reported 10 vulnerabilities (9 moderate and 1 high), involving the transitive `tar` and `minimatch` dependency paths.
 
-The current committed frontend package configuration adds overrides for \`tar@8.1.2\` and \`minimatch@11.0.10\`. A post-override npm audit result has not yet been captured, so the current Node dependency audit is not marked as passed or cleared.
+The current committed frontend package configuration adds overrides for `tar@8.1.2` and `minimatch@11.0.10`. A post-override npm audit result has not yet been captured, so the current Node dependency audit is not marked as passed or cleared.
 
 ### Required follow-up
 
-- Run \`npm audit\` and \`npm audit --omit=dev\` against the current committed lockfile and retain the results.
-- Resolve the kitchen requirements conflict and rerun \`pip-audit -r kitchen/requirements.txt\`.
-- Run \`pip-audit\` against the current requirements files after any dependency changes.
-- Run \`python scripts/scan_secrets.py\` and review the reachable Git history before submission.
+- Run `npm audit` and `npm audit --omit=dev` against the current committed lockfile and retain the results.
+- Resolve the kitchen requirements conflict and rerun `pip-audit -r kitchen/requirements.txt`.
+- Run `pip-audit` against the current requirements files after any dependency changes.
+- Run `python scripts/scan_secrets.py` and review the reachable Git history before submission.
 - Rerun isolated account checks and authenticated response checks against the current source.
 - Review relevant upstream advisories before release.
 
-Do not use \`npm audit fix --force\` blindly. Record audit findings honestly; an audit that could not resolve dependencies is not a pass.
+Do not use `npm audit fix --force` blindly. Record audit findings honestly; an audit that could not resolve dependencies is not a pass.
 
 ## 7. Limitations
 
