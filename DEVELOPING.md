@@ -24,6 +24,30 @@ The latest GitHub Actions run on the reviewed commit passed all 60 evaluation ca
 
 The public-boundary smoke check is `python scripts/smoke.py` (default URL: `http://127.0.0.1:3100`) or `python scripts/smoke.py --url https://localhost:8443` after the local CA is trusted. Use `--origin` only when the browser-facing origin differs from the URL origin. It checks the public boundary without login or paid calls; it is not a comprehensive authenticated response scanner. The same smoke check was run against the Docker deployment and passed all eight checks. There is no `--internal` option in the current script.
 
+## Security verification workflow
+
+The GitHub Actions workflow named `Security verification` runs for pull requests targeting `main` and pushes to `main`. It installs the committed frontend lockfile, runs full and production npm audits, audits `gateway/`, `mystery/`, `kitchen/` and `quiz/` requirements with pip-audit, runs isolated account security checks and scans tracked files plus reachable Git history for secrets. Audit reports and the account-test JSON are retained as a workflow artifact for 14 days.
+
+To reproduce the checks locally:
+
+```bash
+npm ci --prefix frontend
+npm audit --prefix frontend
+npm audit --prefix frontend --omit=dev
+
+python -m pip install --upgrade pip pip-audit
+pip-audit -r gateway/requirements.txt
+pip-audit -r mystery/requirements.txt
+pip-audit -r kitchen/requirements.txt
+pip-audit -r quiz/requirements.txt
+
+python -m pip install -r gateway/requirements.txt
+python scripts/account_checks.py
+python scripts/scan_secrets.py
+```
+
+The secret scanner is a targeted repository check, not a full Gitleaks or entropy-based scan. Review findings privately and never publish secret values.
+
 ## Folder map
 
 `frontend/`: Vue interface, artwork and Nitro allowlisted proxy; `gateway/`: accounts, persistence, JWTs, limits, proxy, leaderboard; `mystery/`: graph and case files; `kitchen/`: agents, Flow and recipe catalog; `quiz/`: ADK panel and question bank; `shared/`: settings, model and recorder; `evals/`: cases and repeat runner; `scripts/`: smoke check and container supervisor.
