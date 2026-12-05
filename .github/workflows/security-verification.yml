@@ -1,0 +1,126 @@
+name: Security verification
+
+on:
+  push:
+    branches:
+      - ci/security-verification
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Dependency, account and secret checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out full Git history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install locked frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Run full and production npm audits
+        id: npm_audit
+        shell: bash
+        run: |
+          mkdir -p verification-reports
+          set +e
+          npm audit --prefix frontend --json > verification-reports/npm-audit-full.json 2> verification-reports/npm-audit-full.stderr
+          full_status=$?
+          npm audit --prefix frontend --json --omit=dev > verification-reports/npm-audit-production.json 2> verification-reports/npm-audit-production.stderr
+          production_status=$?
+          {
+            echo "full_exit_code=$full_status"
+            echo "production_exit_code=$production_status"
+          } | tee verification-reports/npm-audit-status.txt
+          exit 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pip-audit
+        run: python -m pip install --upgrade pip pip-audit
+
+      - name: Audit all Python requirements files
+        id: python_audit
+        shell: bash
+        run: |
+          mkdir -p verification-reports
+          set +e
+          for service in gateway mystery kitchen quiz; do
+            echo "Auditing $service/requirements.txt"
+            pip-audit --requirement "$service/requirements.txt" --format json \
+              > "verification-reports/pip-audit-\${service}.json" \
+              2> "verification-reports/pip-audit-\${service}.stderr"
+            status=$?
+            echo "$service=$status" | tee -a verification-reports/pip-audit-status.txt
+          done
+          exit 0
+
+      - name: Install gateway test dependencies
+        run: python -m pip install -r gateway/requirements.txt
+
+      - name: Run isolated account security checks
+        id: account_checks
+        continue-on-error: true
+        run: python scripts/account_checks.py
+
+      - name: Scan tracked files and reachable Git history for secrets
+        id: secret_scan
+        continue-on-error: true
+        run: python scripts/scan_secrets.py
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-verification-\${{ github.run_number }}
+          path: |
+            verification-reports/
+            evals/results/accounts_*.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Summarize and enforce verification results
+        if: always()
+        env:
+          ACCOUNT_RESULT: \${{ steps.account_checks.outcome }}
+          SECRET_RESULT: \${{ steps.secret_scan.outcome }}
+        shell: bash
+        run: |
+          cat verification-reports/npm-audit-status.txt
+          cat verification-reports/pip-audit-status.txt
+          failed=0
+          if grep -Eq 'exit_code=[1-9]' verification-reports/npm-audit-status.txt; then
+            echo "FAIL: one or more npm audits reported vulnerabilities or could not complete."
+            failed=1
+          fi
+          if grep -Eq '=(1|[2-9][0-9]*)$' verification-reports/pip-audit-status.txt; then
+            echo "FAIL: one or more Python requirements audits reported vulnerabilities or could not resolve."
+            failed=1
+          fi
+          if [ "$ACCOUNT_RESULT" != "success" ]; then
+            echo "FAIL: isolated account checks: $ACCOUNT_RESULT"
+            failed=1
+          fi
+          if [ "$SECRET_RESULT" != "success" ]; then
+            echo "FAIL: secret scan: $SECRET_RESULT"
+            failed=1
+          fi
+          if [ "$failed" -ne 0 ]; then exit 1; fi
+          echo "PASS: all dependency, account and secret checks completed cleanly."
