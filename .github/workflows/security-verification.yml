@@ -3,6 +3,7 @@ name: Security verification
 on:
   push:
     branches:
+      - main
       - ci/security-verification
   pull_request:
     branches:
