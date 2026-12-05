@@ -1,34 +1,75 @@
-# Submission status
+# Assessment 6 — Submission status
 
-This checklist distinguishes completed evidence from work that remains unverified. It is not an official grading result or a claim of production readiness.
+Project: **AI Arcade**  
+Assessment: **Introduction to Application Design & System Architecture**  
+Latest verified application commit: `96be105` on `main`  
+Repository: https://github.com/eydditt/AI-Arcade
 
-## Verified evidence
+This document records implementation and verification evidence. It is not an official grading result, a comprehensive security certification or a claim of production readiness. Final marks and acceptance remain the lecturer's decision.
 
-- The three game services, gateway and model configuration are present in the repository.
-- GitHub Actions fake-model evaluation passed all 60 cases on commit `3b3c968f918722fe48ef78fdd93ba5b6c44539b3`: 20 cases each for Midnight Mansion, Fridge Wars and Quiz Showdown. The runner uses three repetitions per case by default. This is regression evidence for fake mode, not real-model quality evidence. [Workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47522861700).
-- The Docker public-boundary smoke test passed all eight checks, including health, anonymous account/game/leaderboard boundaries and no-store response headers.
-- Docker registration and normal gameplay for all three games were exercised using the fake model.
-- Local TLS testing on 4 December 2026 recorded HTTP redirect, HTTPS health/header and network-capture evidence. The local CA certificate validation used a best-effort revocation option; full revocation checking was not verified. See SECURITY.md.
+## Completed verification evidence
 
-## Security and dependency verification (5 December 2026)
+### 1. Model-agnostic application configuration
+
+- The launcher allows configuration of the model provider, model ID and API key.
+- Shared backend configuration uses `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` and optional `LLM_BASE_URL`.
+- Automated regression evaluation uses the fake provider, avoiding paid model calls.
+- The project owner reports a local configuration using the OpenAI provider and model ID `gpt-6-luna`.
+- The design separates provider/model configuration from game logic. Cross-provider live validation with multiple providers has not been claimed.
+
+### 2. Automated GitHub Actions evidence
+
+All three workflows completed successfully for commit `96be105`:
+
+- **Build player installers #7 — SUCCESS.** Windows x64 EXE and Debian/Ubuntu AMD64 DEB builds completed. [Workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47552326611).
+- **Security verification #13 — SUCCESS.** Dependency audits, isolated account-security checks and targeted secret scanning completed successfully. [Workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47552133949).
+- **Fake model evaluation #17 — SUCCESS.** Midnight Mansion 20/20, Fridge Wars 20/20 and Quiz Showdown 20/20; total **60/60 cases passed**. [Workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47552133904).
+
+The fake evaluation uses three repetitions per case by default. This is regression evidence for fake mode, not proof of real-model quality.
+
+### 3. Security and dependency evidence
+
+The successful Security verification workflow reported:
 
 - Full frontend npm audit: **0 vulnerabilities**.
 - Production-only frontend npm audit: **0 vulnerabilities**.
-- Python `pip-audit`: **0 known vulnerabilities** across 352 resolved dependency entries: gateway 33, mystery 100, kitchen 132 and quiz 87.
-- The previous Kitchen requirements resolver conflict did not reproduce in the clean Python 3.11 CI runner; all four current requirements files resolved and audited successfully.
-- Isolated account security checks: **24/24 passed**, including login throttling, password hashing, secure cookies, token tampering, refresh rotation/replay, password reset and account deletion.
-- Targeted `scripts/scan_secrets.py`: **passed** against tracked files and reachable Git history; no matching local secrets/runtime files were found.
-- The repeatable `Security verification` workflow is merged into `main` and runs for pull requests to `main` and pushes to `main`. [Successful verification run](https://github.com/eydditt/AI-Arcade/actions/runs/47525040987).
+- Python requirements audits: **0 known vulnerabilities** across 352 resolved dependency entries (gateway 33, mystery 100, kitchen 132, quiz 87).
+- Isolated account-security checks: **24/24 passed**, including password hashing, login throttling, secure cookies, token tampering, refresh rotation/replay, password reset and account deletion.
+- Targeted secret scan: passed against tracked files and reachable Git history.
 
-## Remaining work / limitations
+These are point-in-time automated checks. The targeted scanner is not a substitute for a comprehensive independent penetration test.
 
-- A comprehensive authenticated response scanner or independent penetration test remains outstanding; the public smoke check and isolated account suite cover selected boundaries only.
-- Real-model benchmark: provider-call instrumentation exists, but a warm-up plus 20 measured real games per game, optimization comparison and generated benchmark reports remain outstanding. Confirm provider pricing, available quota and an approved budget before any paid run.
-- Actual provider switching and cross-provider validation remain to be demonstrated.
-- Genuine Mystery response streaming is not implemented.
+### 4. Application and network evidence
+
+- Docker public-boundary smoke test passed all eight checks, covering health, anonymous account/game/leaderboard boundaries and no-store headers.
+- Registration and normal gameplay for all three games were exercised in the Docker fake-model deployment.
+- Local TLS testing recorded HTTP redirect, HTTPS health/header and network-capture evidence on 4 December 2026.
+- HTTP plaintext and HTTPS encrypted traffic captures are stored in `docs/evidence/`.
+- The local certificate validation used a best-effort revocation option; full revocation checking was not verified.
+
+### 5. Standalone installer test
+
+- Both Windows x64 and Linux AMD64 installer builds passed in GitHub Actions.
+- The project owner reports that the downloaded Windows installer launched, registration and login worked, and all three games were tested successfully.
+- A separate manual Linux installation is not claimed.
+- The Windows test was performed on the project owner's machine. Separate clean-machine verification remains a consideration before a public production release.
+
+## Known limitations
+
+- No comprehensive independent penetration test has been performed.
+- No warm-up plus 20 measured real games per game, optimization comparison or real-model benchmark report has been completed.
+- Cross-provider live switching and validation remain outstanding.
+- Genuine Mystery model-response streaming is not implemented.
 - Kitchen and Quiz in-memory game/job state is not durable across service restarts.
-- Full production trace/cost-budget enforcement and cross-provider runtime verification remain incomplete.
-- Windows and Debian/Ubuntu installer workflow exists, but builds, clean-machine installation, data preservation and release verification remain outstanding.
-- A clean-clone end-to-end run has not been recorded as completed.
+- Full production trace collection and enforced token/cost budgets remain incomplete.
+- The local launcher stores model credentials in a local settings file; they are not encrypted at rest.
 
-Do not publish generated results unless produced by actual tests. Never upload real `.env`, runtime data, session tokens, private traces or raw secret-scanner output. No official readiness percentage is claimed.
+These limitations should be disclosed. They do not negate the specific successful assessment checks above, but the project should not be described as production-certified.
+
+## Final assessment status
+
+**Implementation and recorded verification evidence are complete for the checks listed in this document.** No additional fake-model evaluation rerun is planned for this assessment. The successful run #17 is the final recorded 60-case result unless source code changes or the lecturer specifically requests another run.
+
+The optional `v1.0.0` tag invokes the installer packaging workflow and creates a draft release after both installer builds pass. The fake-model evaluation workflow is configured for pushes to `main` and pull requests, not version-tag pushes.
+
+This status is technical evidence only; the lecturer determines the final assessment grade.
