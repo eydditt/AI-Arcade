@@ -1,27 +1,52 @@
 # AI Arcade
 
-A pixel-art, model-configurable arcade with three AI games for SHRDC Assessment 6.
+A model-configurable, pixel-art arcade with three AI games, developed for SHRDC Assessment 6 — Introduction to Application Design & System Architecture.
+
+## Assessment build and verification
+
+**Latest verified application commit:** `96be105` on `main`.
+
+The project has completed its recorded assessment verification:
+
+| GitHub Actions workflow | Result | Evidence |
+|---|---|---|
+| Build player installers #7 | Passed — Windows x64 and Linux AMD64 | [Build #7](https://github.com/eydditt/AI-Arcade/actions/runs/47552326611) |
+| Security verification #13 | Passed | [Security #13](https://github.com/eydditt/AI-Arcade/actions/runs/47552133949) |
+| Fake model evaluation #17 | Passed — 60/60 cases | [Evaluation #17](https://github.com/eydditt/AI-Arcade/actions/runs/47552133904) |
+
+The project owner reports that the downloaded Windows installer launched successfully, registration and login worked, and all three games were exercised successfully. The Linux installer build passed in CI; a separate manual Linux installation is not claimed.
+
+These results are assessment evidence, not a production security certification or an official grading result.
+
+## Model configuration
+
+The launcher allows the user to configure the model provider, model ID and API key. The backend uses shared provider configuration through `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` and optional `LLM_BASE_URL`. Automated evaluation uses the fake provider so regression checks do not require paid model calls.
+
+Provider configuration is separated from game logic. Automated fake-mode coverage does not establish model quality or prove that every live provider has been validated.
 
 ## Play
 
-**Current distribution: developer preview.** A candidate Windows x64 and Debian/Ubuntu amd64 player-build workflow is provided, but installers are not yet published. When verified release assets exist, download the `.exe` (Windows) or `.deb` (Debian/Ubuntu), install it, open AI Arcade from the applications menu, enter the model provider/ID/key, use Test key, then Start arcade. Optional Gmail/app-password settings enable reset mail; otherwise reset is off. Closing the launcher stops its services. Player settings and SQLite data remain in the per-user data folder; counters are in-memory and reset on restart. Keys are stored in a local user settings file, not encrypted at rest. No Python, Node or Docker should be installed separately on the target machine. The local developer build runs at http://localhost:3100; use https://localhost:8443 for the trusted local HTTPS demo. See [DEVELOPING.md](DEVELOPING.md) for setup. Register a new account, sign in, and choose a game.
+The project includes candidate standalone installers for Windows x64 and Debian/Ubuntu AMD64. The successful CI artifacts are available from [Build player installers #7](https://github.com/eydditt/AI-Arcade/actions/runs/47552326611). A `v1.0.0` tag triggers the repository workflow to rebuild both installers and create a draft GitHub release after both builds pass.
 
-- **Midnight Mansion:** click the mansion map and suspects, ask questions, collect evidence and confirm an accusation.
-- **Fridge Wars:** assessment mode accepts ingredients and allergies. Arcade mode adds international orders, a recipe catalog, chopping and timing. The official critic score and preparation performance are distinct.
-- **Quiz Showdown:** assessment mode has five rounds; arcade mode has ten. Compete against Rookie, Professor and Joker AI contestants. Offline practice contestants are deterministic/stochastic simulations rather than real model agents.
+To use the launcher, install the relevant package, open AI Arcade, enter the provider/model/key settings, use **Test key**, then select **Start arcade**. Optional Gmail/app-password settings enable reset mail; otherwise reset mail is disabled. Closing the launcher stops its services. Player settings and SQLite data remain in the per-user data folder.
 
-The real provider and model are configured only on the backend in `.env`. No API key is needed for fake mode. A connection test against the configured OpenAI model succeeded in the original local development environment, but additional provider and complete real-game tests remain to be verified.
+The launcher stores model credentials in a local settings file; they are not encrypted at rest. Do not use a shared Windows account or expose that file.
 
-## Cost and troubleshooting
+- **Midnight Mansion:** investigate the mansion, question suspects, collect evidence and confirm an accusation.
+- **Fridge Wars:** prepare recipes using ingredients and allergy constraints; arcade mode adds orders, catalog, chopping and timing.
+- **Quiz Showdown:** compete against AI contestants in assessment and arcade modes.
 
-Average measured real cost per game: **not yet available**. Do not interpret fake-mode zero cost as real cost. See [PRODUCTION.md](PRODUCTION.md) for monitoring and budgeting.
+## Known limitations
 
-If a 429 occurs, wait for the Retry-After interval. Keep the rate limiter enabled. If the game is unavailable, check backend health and provider configuration. Nuxt on Windows should be started with its direct Node entry point when paths contain `&` or are mapped using `subst`.
+- Fake-mode evaluation is not a real-model quality benchmark.
+- Cross-provider live validation and a measured real-model benchmark remain outstanding.
+- Mystery responses do not yet use genuine model streaming.
+- Kitchen and Quiz in-memory game/job state is not durable across service restarts.
+- A comprehensive independent penetration test and production certification have not been performed.
+- The Windows installer was manually tested by the project owner on their machine; separate clean-machine verification remains a release consideration.
 
 ## Developer and evidence links
 
-[Developer guide](DEVELOPING.md) · [Architecture](ARCHITECTURE.md) · [AI harness](HARNESS.md) · [Security](SECURITY.md) · [Production](PRODUCTION.md)
+[Developer guide](DEVELOPING.md) · [Architecture](ARCHITECTURE.md) · [AI harness](HARNESS.md) · [Security](SECURITY.md) · [Production plan](PRODUCTION.md) · [Final submission status](SUBMISSION_STATUS.md)
 
-## Status
-
-This repository is a working development implementation, not a certified release. See [SUBMISSION_STATUS.md](SUBMISSION_STATUS.md) for outstanding assessment items. Do not upload `.env`, session tokens, runtime checkpoints or logs.
+Do not upload `.env`, session tokens, runtime checkpoints, private traces or logs.
