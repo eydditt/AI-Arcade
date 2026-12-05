@@ -20,7 +20,7 @@ From the project root: create `.env` with local PostgreSQL/Redis/Mailpit address
 
 `python evals/run.py --model fake` starts isolated in-process TestClients in temporary copies using the separate service venvs. No live game state or account is changed. Each of the 20 cases per game is repeated three times by default. `--game mystery` runs one game; `--repeats 5` increases repetition. The real option is opt-in (`--model real --yes`); confirm price and quota first. Tests with explicitly controlled fixtures are labeled in the case descriptions. These tests do not establish real model quality.
 
-The latest GitHub Actions run on the reviewed commit passed all 60 evaluation cases: 20 each for Mystery, Kitchen and Quiz. This is fake-model regression evidence, not a real-model benchmark. See [the workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47522861700).
+The latest verified GitHub Actions run (#17) on commit 96be105 passed all 60 evaluation cases: 20 each for Mystery, Kitchen and Quiz. This is fake-model regression evidence, not a real-model benchmark. See [the workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47552133904).
 
 The public-boundary smoke check is `python scripts/smoke.py` (default URL: `http://127.0.0.1:3100`) or `python scripts/smoke.py --url https://localhost:8443` after the local CA is trusted. Use `--origin` only when the browser-facing origin differs from the URL origin. It checks the public boundary without login or paid calls; it is not a comprehensive authenticated response scanner. The same smoke check was run against the Docker deployment and passed all eight checks. There is no `--internal` option in the current script.
 
