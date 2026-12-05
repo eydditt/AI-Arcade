@@ -11,10 +11,11 @@ PORTS={'mystery':8101,'kitchen':8102,'quiz':8103,'gateway':8100,'frontend':3100}
 def service_env(name,settings,data):
     env=os.environ.copy()
     for key in ('PYTHONHOME','PYTHONPATH','VIRTUAL_ENV','CONDA_PREFIX','OPENAI_API_KEY','ANTHROPIC_API_KEY','GEMINI_API_KEY','GOOGLE_API_KEY'):env.pop(key,None)
-    env.update(PYTHONNOUSERSITE='1',PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=os.pathsep.join([str(APP),str(ROOT/'vendor'/name)]),OTEL_SDK_DISABLED='true',CREWAI_DISABLE_TELEMETRY='true',ANONYMIZED_TELEMETRY='False',LLM_PROVIDER=settings['provider'],LLM_MODEL=settings['model'],LLM_API_KEY=settings.get('key',''),LLM_BASE_URL=settings.get('base',''),JWT_SECRET=settings['jwt'],INTERNAL_SECRET=settings['internal'],DATABASE_URL='sqlite:///'+(data/'arcade.sqlite3').as_posix(),REDIS_URL='memory://',MYSTERY_CHECKPOINT=str(data/'checkpoint.sqlite3'),ARCADE_LOG_DIR=str(data/'logs'),SITE_URL='http://localhost:3100',ARCADE_ALLOWED_ORIGINS='http://localhost:3100,http://127.0.0.1:3100',PRICE_INPUT_PER_M='0',PRICE_OUTPUT_PER_M='0',SMTP_DISABLED='0' if settings.get('mail') else '1',SMTP_HOST='smtp.gmail.com',SMTP_PORT='587',SMTP_STARTTLS='1',SMTP_USER=settings.get('mail',''),SMTP_PASSWORD=settings.get('mail_password',''),ARCADE_GATEWAY_URL='http://127.0.0.1:8100',HOST='127.0.0.1',PORT='3100')
+    env.update(PYTHONNOUSERSITE='1',PYTHONDONTWRITEBYTECODE='1',PYTHONUNBUFFERED='1',PYTHONFAULTHANDLER='1',PYTHONPATH=os.pathsep.join([str(APP),str(ROOT/'vendor'/name)]),OTEL_SDK_DISABLED='true',CREWAI_DISABLE_TELEMETRY='true',ANONYMIZED_TELEMETRY='False',LLM_PROVIDER=settings['provider'],LLM_MODEL=settings['model'],LLM_API_KEY=settings.get('key',''),LLM_BASE_URL=settings.get('base',''),JWT_SECRET=settings['jwt'],INTERNAL_SECRET=settings['internal'],DATABASE_URL='sqlite:///'+(data/'arcade.sqlite3').as_posix(),REDIS_URL='memory://',MYSTERY_CHECKPOINT=str(data/'checkpoint.sqlite3'),ARCADE_LOG_DIR=str(data/'logs'),SITE_URL='http://localhost:3100',ARCADE_ALLOWED_ORIGINS='http://localhost:3100,http://127.0.0.1:3100',PRICE_INPUT_PER_M='0',PRICE_OUTPUT_PER_M='0',SMTP_DISABLED='0' if settings.get('mail') else '1',SMTP_HOST='smtp.gmail.com',SMTP_PORT='587',SMTP_STARTTLS='1',SMTP_USER=settings.get('mail',''),SMTP_PASSWORD=settings.get('mail_password',''),ARCADE_GATEWAY_URL='http://127.0.0.1:8100',HOST='127.0.0.1',PORT='3100')
     return env
 
-def options():return {'stdin':subprocess.DEVNULL,'stdout':subprocess.DEVNULL,'stderr':subprocess.DEVNULL,**({'creationflags':subprocess.CREATE_NO_WINDOW} if WIN else {})}
+def options(log=None):
+    return {'stdin':subprocess.DEVNULL,'stdout':log if log is not None else subprocess.DEVNULL,'stderr':subprocess.STDOUT if log is not None else subprocess.DEVNULL,**({'creationflags':subprocess.CREATE_NO_WINDOW} if WIN else {})}
 
 def free_ports():
     for port in PORTS.values():
@@ -32,13 +33,21 @@ def stop(children):
 
 def launch(settings,data,children):
     free_ports();data.mkdir(parents=True,exist_ok=True)
+    process_logs=data/'process-logs';process_logs.mkdir(parents=True,exist_ok=True)
     try:
         for name,port in PORTS.items():
             if name=='frontend':cmd=[str(NODE),str(APP/'frontend/.output/server/index.mjs')]
             else:cmd=[str(PY),'-m','uvicorn',name+'.main:app','--host','127.0.0.1','--port',str(port),'--no-access-log','--no-proxy-headers']
-            children.append(subprocess.Popen(cmd,cwd=APP,env=service_env(name,settings,data),**options()))
+            log_path=process_logs/(name+'.log')
+            with log_path.open('a',encoding='utf-8',errors='replace') as log:
+                child=subprocess.Popen(cmd,cwd=APP,env=service_env(name,settings,data),**options(log))
+            child.arcade_service=name
+            child.arcade_log_path=log_path
+            children.append(child)
         for _ in range(120):
-            if any(p.poll() is not None for p in children):raise RuntimeError('A service exited during startup.')
+            failed=next((p for p in children if p.poll() is not None),None)
+            if failed is not None:
+                raise RuntimeError(f"{failed.arcade_service} service exited with code {failed.returncode}. See {failed.arcade_log_path}")
             try:
                 with urllib.request.urlopen('http://127.0.0.1:3100/api/health',timeout=2) as response:
                     if response.status!=200:raise RuntimeError('Not ready')
@@ -64,7 +73,16 @@ def smoke():
     # Explicitly offline smoke, temporary user data, no accounts or API keys.
     children=[]
     with tempfile.TemporaryDirectory(prefix='arcade-player-smoke-') as td:
-        try:launch({'provider':'fake','model':'fake','jwt':secrets.token_hex(32),'internal':secrets.token_hex(32)},Path(td),children);print('Bundled runtime health check passed')
+        try:
+            launch({'provider':'fake','model':'fake','jwt':secrets.token_hex(32),'internal':secrets.token_hex(32)},Path(td),children)
+            print('Bundled runtime health check passed')
+        except Exception:
+            log_dir=Path(td)/'process-logs'
+            for log_path in sorted(log_dir.glob('*.log')) if log_dir.exists() else []:
+                print(f'--- {log_path.name} (last 60 lines) ---',file=sys.stderr)
+                try:print('\n'.join(log_path.read_text(encoding='utf-8',errors='replace').splitlines()[-60:]),file=sys.stderr)
+                except OSError:pass
+            raise
         finally:stop(children)
 
 def gui():
