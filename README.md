@@ -4,7 +4,7 @@ A model-configurable, pixel-art arcade with three AI games, developed for SHRDC 
 
 ## Play
 
-The project includes candidate standalone installers for Windows x64 and Debian/Ubuntu AMD64. The successful CI artifacts are available from [Build player installers #8](https://github.com/eydditt/AI-Arcade/actions/runs/47555057191). A `v1.0.0` tag triggers the repository workflow to rebuild both installers and create a draft GitHub release after both builds pass.
+The project includes candidate standalone installers for Windows x64 and Debian/Ubuntu AMD64. The latest verified installer builds passed on both platforms in [Build player installers #43](https://github.com/eydditt/AI-Arcade/actions/runs/47622810248). The `v1.0.0` GitHub Release currently exists as a draft with Windows and Linux installer assets; it has not been published.
 
 To use the launcher, install the relevant package, open AI Arcade, enter the provider/model/key settings, use **Test key**, then select **Start arcade**. Optional Gmail/app-password settings enable reset mail; otherwise reset mail is disabled. Closing the launcher stops its services. Player settings and SQLite data remain in the per-user data folder.
 
@@ -18,7 +18,7 @@ The launcher stores model credentials in a local settings file; they are not enc
 
 ## Assessment build and verification
 
-**Latest verified application commit:** `96be105` on `main`.
+**Latest merged assessment implementation:** `19a8e65` on `main` (PR #5).
 
 The project has recorded the following successful verification evidence. Remaining assessment requirements and limitations are listed below and in [Submission status](SUBMISSION_STATUS.md):
 
@@ -30,7 +30,7 @@ The project has recorded the following successful verification evidence. Remaini
 
 The project owner reports that the downloaded Windows installer launched successfully, registration and login worked, and all three games were exercised successfully. The Linux installer build passed in CI; a separate manual Linux installation is not claimed.
 
-The routed leaderboard and authenticated-response audit update is available in [draft PR #5](https://github.com/eydditt/AI-Arcade/pull/5); its Nuxt production build and Security verification #25 passed, including the expanded 28-check account suite and secret scan. It has not yet been merged. These results are assessment evidence, not a production security certification or an official grading result.
+The routed frontend, separate game pages and leaderboards, account-response checks, token-budget controls and benchmark tooling from [PR #5](https://github.com/eydditt/AI-Arcade/pull/5) have been squash-merged into `main` as commit `19a8e65`. On the merged PR head, Security verification #98 and both Windows/Linux installer build jobs in Build #43 passed. The fake evaluation remains the previously recorded 60/60 run; it was not represented as a new run. These results are assessment evidence, not a production security certification or an official grading result.
 
 ## Model configuration
 
@@ -67,7 +67,7 @@ Each leaderboard shows the top ten with username and Game ID (never email), plus
 
 - Fake-mode evaluation is not a real-model quality benchmark.
 - Real model calls have pre-call per-game, daily and monthly token reservations (defaults: 60,000 / 200,000 / 2,000,000 tokens); the Developer build shares counters through Redis.
-- Cross-provider live validation and the measured real-model report remain outstanding until `python scripts/benchmark_compare.py` completes and its CSV/Markdown evidence is committed.
+- The real-model benchmark and measured optimization comparison remain incomplete. The attempted OpenAI warm-up failed with HTTP 429 before verifiable usage/cost was returned; token counts and cost are unknown. No real-model report or comparison is claimed.
 - Mystery suspect replies use a word-by-word reveal in the Nuxt UI; the backend response is currently buffered rather than streamed token-by-token.
 - Kitchen and Quiz in-memory game/job state is not durable across service restarts.
 - A comprehensive independent penetration test and production certification have not been performed.
