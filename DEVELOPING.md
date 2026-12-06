@@ -33,15 +33,19 @@ The latest verified GitHub Actions run (#17) on commit 96be105 passed all 60 eva
 
 ### Bounded real-model benchmark
 
-The approved comparison uses direct OpenAI **GPT-6 Luna** at the published standard rates of **$0.10 / 1M input tokens** and **$0.50 / 1M output tokens** ([official pricing](https://developers.openai.com/api/docs/pricing)). The runner enforces a maximum aggregate application-side estimate of **$0.90 USD** (about RM3.76 at RM4.179/USD on 6 Dec 2026), split across baseline and optimized runs. It applies a 2x reservation margin before each call, disables provider retries, and stops a worker when its allocation is reached. Provider billing and exchange fees can differ; use an OpenAI account spending limit as an additional safeguard.
+The assessment report is produced by `report.py` through `scripts/report_worker.py`. It plays the fixed scenarios required by the brief: Mystery (3 interrogations, room search, case-file search and accusation), Fridge Wars (the same five ingredients), and Quiz Showdown (5 rounds). It runs **20 counted games per game**, plus one warm-up per game that is excluded from the CSV. It asks for confirmation and displays the expected minimum model-call count before spending.
 
-Set the local `.env` to `LLM_PROVIDER=openai`, `LLM_MODEL=gpt-6-luna`, `LLM_API_KEY=...`, and leave `LLM_BASE_URL` blank. Do not commit or share `.env`. Then run this single command from the repository root:
+Run the complete baseline/optimization comparison from the repository root:
 
 ```powershell
-python evals/run.py --model real --yes --comparison --max-usd 0.90
+python scripts/benchmark_compare.py
 ```
 
-The comparison runs the 20-case real suite three times per game for both the baseline (1,024-token output ceiling) and the optimized variant (512-token ceiling). The JSON report includes case pass rates, per-call and per-case p50/p95 latency, provider-reported token totals, measured cost per game and aggregate cost. It is written to `evals/results/`; it contains metrics and test outcomes, not prompts or API credentials. The runner refuses to start if the provider/model/key configuration is not exactly the approved OpenAI GPT-6 Luna setup.
+The script uses direct OpenAI **GPT-6 Luna** and the published standard rates of **$0.10 / 1M input tokens** and **$0.50 / 1M output tokens** ([official pricing](https://developers.openai.com/api/docs/pricing)). It fills those two price values into the local `.env` if they are missing or zero, and refuses a different model, provider, custom base URL or conflicting price. Keep `.env` private.
+
+The aggregate application-side budget is capped at **$0.90 USD** (about RM3.76 at RM4.179/USD on 6 Dec 2026), split into $0.45 for baseline and $0.45 for the optimized run. Each provider call reserves a conservative 2x estimate before it is sent; automatic retries are disabled. This is an application-side safeguard, not a provider-enforced hard spending limit, so retain a provider account limit as well.
+
+The optimization under test lowers the maximum output from 1,024 to 512 tokens. The script writes one CSV and Markdown report per variant, the baseline `reports/summary.json`, and `reports/optimization_comparison_<date>.md`. The CSV has one row per actual provider call, with the warm-up excluded. The summary includes per-game run count, calls, latency, token totals, cost and error rate, plus the comparison results.
 
 The public-boundary smoke check is `python scripts/smoke.py` (default URL: `http://127.0.0.1:3100`) or `python scripts/smoke.py --url https://localhost:8443` after the local CA is trusted. Use `--origin` only when the browser-facing origin differs from the URL origin. It checks the public boundary without login or paid calls; it is not a comprehensive authenticated response scanner. The same smoke check was run against the Docker deployment and passed all eight checks. There is no `--internal` option in the current script.
 
