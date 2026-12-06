@@ -80,5 +80,17 @@ def main():
             return 'Token budget reached' in str(exc)
     expect('Daily token budget blocks across games', lambda: with_context('AA-444444444444', 'quiz', 'e'*32, daily_limit))
 
+    def monthly_limit():
+        from datetime import datetime, timezone
+        month = datetime.now(timezone.utc).strftime('%Y-%m')
+        key = f'arcade:tokens:monthly:AA-555555555555:{month}'
+        _MEMORY[key] = 1990
+        try:
+            reserve_budget(PARAMS)
+            return False
+        except RuntimeError as exc:
+            return 'Token budget reached' in str(exc)
+    expect('Monthly token budget blocks before provider call', lambda: with_context('AA-555555555555', 'mystery', 'f'*32, monthly_limit))
+
 if __name__ == '__main__':
     main()
