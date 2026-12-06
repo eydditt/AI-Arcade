@@ -4,7 +4,7 @@
 
 ## Before running
 
-1. Confirm the OpenAI model ID and current input/output prices per million tokens.
+1. Set `LLM_PROVIDER=openai` and confirm the exact OpenAI model ID and current input/output prices per million tokens. The benchmark runner and isolated worker both reject non-OpenAI providers.
 2. Put credentials and prices in the local `.env` only. Never commit that file.
 3. Set a provider-side spending/quota limit. The script's USD budget is an application-side estimate, not a provider-enforced hard cap.
 4. Convert the approved RM spending ceiling into a conservative USD cap using the actual billing exchange rate and fees. Do not assume RM5 authorizes a benchmark automatically.
