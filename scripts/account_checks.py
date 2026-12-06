@@ -10,17 +10,37 @@ def worker(out):
     from gateway.db import SessionLocal,User,ResetToken
     from gateway.accounts import digest
     from gateway import mailer
-    password='Eval-only-LongPassword!'; email='evaluation@example.com'; username='EvalPlayer';results=[]
+    password='Eval-only-LongPassword!'; email='evaluation@example.com'; username='EvalPlayer';results=[];response_audit=[]
+    forbidden_keys={'password','password_hash','token','token_hash','email','internal_secret','llm_api_key','api_key','killer','answer_key'}
+    def checked(response):
+        issues=[]
+        try:payload=response.json()
+        except ValueError:payload=None
+        def scan(value):
+            if isinstance(value,dict):
+                for key,item in value.items():
+                    if str(key).casefold() in forbidden_keys:issues.append('forbidden field: '+str(key).casefold())
+                    scan(item)
+            elif isinstance(value,list):
+                for item in value:scan(item)
+        scan(payload)
+        body=response.text.casefold()
+        if password.casefold() in body or email.casefold() in body:issues.append('request credential echoed')
+        if 'traceback (most recent call last)' in body:issues.append('traceback exposed')
+        if response.headers.get('cache-control')!='no-store':issues.append('missing no-store')
+        response_audit.append({'status':response.status_code,'issues':sorted(set(issues))})
+        return response
     def expect(label,fn):
         try:
             assert fn();results.append({'test':label,'pass':True})
         except Exception as e:results.append({'test':label,'pass':False,'error':type(e).__name__})
         print(label,'PASS' if results[-1]['pass'] else 'FAIL',flush=True)
     with TestClient(app,base_url='https://localhost',raise_server_exceptions=False) as client:
-        def post(path,body):return client.post('/api/'+path,json=body)
+        def post(path,body):return checked(client.post('/api/'+path,json=body))
+        def get(path):return checked(client.get('/api/'+path))
         def reg(e=email,u=username,p=password,again=None):return post('auth/register',{'email':e,'username':u,'password':p,'password_again':p if again is None else again})
         def login(e=email,p=password):return post('auth/login',{'email':e,'password':p})
-        expect('Anonymous me rejected',lambda:client.get('/api/me').status_code==401)
+        expect('Anonymous me rejected',lambda:get('me').status_code==401)
         expect('Anonymous game rejected',lambda:post('games/mystery/games',{}).status_code==401)
         expect('Invalid email rejected',lambda:reg('not-an-email','InvalidEmail').status_code==400)
         expect('Short password rejected',lambda:reg('short@example.com','ShortUser','short').status_code==400)
@@ -35,16 +55,16 @@ def worker(out):
         def cookies():
             r=login();return r.status_code==200 and len(r.headers.get_list('set-cookie'))==2 and all(all(x in v.lower() for x in ['secure','httponly','samesite=strict']) for v in r.headers.get_list('set-cookie'))
         expect('Secure HttpOnly SameSite cookies',cookies)
-        expect('Authenticated me and no-store',lambda:client.get('/api/me').status_code==200 and client.get('/api/me').headers.get('cache-control')=='no-store')
+        expect('Authenticated me and no-store',lambda:get('me').status_code==200 and get('me').headers.get('cache-control')=='no-store')
         expect('Successful logins do not exhaust failure allowance',lambda:all(login().status_code==200 for _ in range(6)))
         def lockout():
             codes=[login('missing@example.com','Wrong-Password!').status_code for _ in range(5)];r=login('missing@example.com','Wrong-Password!');return codes==[401]*5 and r.status_code==429 and int(r.headers.get('retry-after','0'))>0
         expect('5 failed logins then 429 with Retry-After',lockout)
         def tamper():
-            token=client.cookies.get('arcade_access');client.cookies.clear();client.cookies.set('arcade_access',token[:-1]+('A' if token[-1]!='A' else 'B'));r=client.get('/api/me');client.cookies.clear();login();return r.status_code==401
+            token=client.cookies.get('arcade_access');client.cookies.clear();client.cookies.set('arcade_access',token[:-1]+('A' if token[-1]!='A' else 'B'));r=get('me');client.cookies.clear();login();return r.status_code==401
         # Change a meaningful signature byte rather than possibly just unused base64 padding.
         def tamper2():
-            token=client.cookies.get('arcade_access');a,b,c=token.split('.');c=('A' if c[0]!='A' else 'B')+c[1:];client.cookies.clear();client.cookies.set('arcade_access','.'.join((a,b,c)));r=client.get('/api/me');client.cookies.clear();login();return r.status_code==401
+            token=client.cookies.get('arcade_access');a,b,c=token.split('.');c=('A' if c[0]!='A' else 'B')+c[1:];client.cookies.clear();client.cookies.set('arcade_access','.'.join((a,b,c)));r=get('me');client.cookies.clear();login();return r.status_code==401
         expect('Tampered token rejected',tamper2)
         def refresh():
             old=client.cookies.get('arcade_refresh');r=post('auth/refresh',{});return r.status_code==200 and client.cookies.get('arcade_refresh')!=old
@@ -75,12 +95,13 @@ def worker(out):
             if not tokens:return False
             with SessionLocal() as db:
                 row=db.scalar(select(ResetToken).where(ResetToken.token_hash==digest(tokens[0])));ok=bool(row and row.token_hash!=tokens[0])
-            a=post('auth/reset',{'token':tokens[0],'password':'New-Password-12345!'});b=post('auth/reset',{'token':tokens[0],'password':'AnotherPassword123!'});return ok and a.status_code==200 and b.status_code==400 and client.get('/api/me').status_code==401
+            a=post('auth/reset',{'token':tokens[0],'password':'New-Password-12345!'});b=post('auth/reset',{'token':tokens[0],'password':'AnotherPassword123!'});return ok and a.status_code==200 and b.status_code==400 and get('me').status_code==401
         expect('Reset token hashed, one-use, old session revoked',reset)
         expect('New password works',lambda:login(email,'New-Password-12345!').status_code==200)
         expect('Username update needs current password',lambda:post('account/username',{'username':'ChangedName','password':'wrong'}).status_code==401)
         expect('Username update',lambda:post('account/username',{'username':'ChangedName','password':'New-Password-12345!'}).status_code==200)
-        expect('Delete account',lambda:post('account/delete',{'password':'New-Password-12345!'}).status_code==200 and client.get('/api/me').status_code==401)
+        expect('Delete account',lambda:post('account/delete',{'password':'New-Password-12345!'}).status_code==200 and get('me').status_code==401)
+        expect('All account responses are secret-free and no-store',lambda:len(response_audit)>=20 and all(not item['issues'] for item in response_audit))
     Path(out).write_text(json.dumps(results,indent=2),encoding='utf-8');return 0 if all(r['pass'] for r in results) else 1
 
 def main():
