@@ -6,12 +6,13 @@ def worker(out):
     from fastapi.testclient import TestClient
     from sqlalchemy import select
     from unittest.mock import patch
+    import httpx
     from gateway.main import app
     from gateway.db import SessionLocal,User,ResetToken
     from gateway.accounts import digest
-    from gateway import mailer
+    from gateway import mailer,game_routes,config
     password='Eval-only-LongPassword!'; email='evaluation@example.com'; username='EvalPlayer';results=[];response_audit=[]
-    forbidden_keys={'password','password_hash','token','token_hash','email','internal_secret','llm_api_key','api_key','killer','answer_key'}
+    forbidden_keys={'password','password_hash','token','token_hash','email','internal_secret','llm_api_key','api_key','killer','answer_key','owner','key','deck','seen','solution','secret','access_token','refresh_token','session_token','authorization'}
     def checked(response):
         issues=[]
         try:payload=response.json()
@@ -26,7 +27,7 @@ def worker(out):
         scan(payload)
         body=response.text.casefold()
         if password.casefold() in body or email.casefold() in body:issues.append('request credential echoed')
-        if 'traceback (most recent call last)' in body:issues.append('traceback exposed')
+        if any(marker in body for marker in ('traceback (most recent call last)','stack trace','\n  file "')):issues.append('stack trace exposed')
         if response.headers.get('cache-control')!='no-store':issues.append('missing no-store')
         response_audit.append({'status':response.status_code,'issues':sorted(set(issues))})
         return response
@@ -100,8 +101,53 @@ def worker(out):
         expect('New password works',lambda:login(email,'New-Password-12345!').status_code==200)
         expect('Username update needs current password',lambda:post('account/username',{'username':'ChangedName','password':'wrong'}).status_code==401)
         expect('Username update',lambda:post('account/username',{'username':'ChangedName','password':'New-Password-12345!'}).status_code==200)
-        expect('Delete account',lambda:post('account/delete',{'password':'New-Password-12345!'}).status_code==200 and get('me').status_code==401)
-        expect('All account responses are secret-free and no-store',lambda:len(response_audit)>=20 and all(not item['issues'] for item in response_audit))
+        def change_password():
+            login(email,'New-Password-12345!')
+            response=post('account/password',{'current_password':'New-Password-12345!','new_password':'Final-Password-12345!'})
+            return response.status_code==200 and not client.cookies.get('arcade_access') and not client.cookies.get('arcade_refresh') and login(email,'Final-Password-12345!').status_code==200
+        expect('Authenticated password change and session clearing',change_password)
+        def game_and_leaderboard_responses():
+            ids={'mystery':'a'*32,'kitchen':'b'*32,'quiz':'c'*32}
+            terminal={'mystery':'won','kitchen':'served','quiz':'finished'}
+            class FakeGameClient:
+                def __init__(self,*args,**kwargs):pass
+                async def __aenter__(self):return self
+                async def __aexit__(self,*args):return False
+                async def request(self,method,url,content=None,headers=None):
+                    game=next(name for name,base in config.GAME_URLS.items() if url.startswith(base))
+                    payload={'id':ids[game],'status':'playing','score':0,'moves':0}
+                    if method=='POST' and url.endswith('/games'):
+                        pass
+                    elif method=='GET':
+                        pass
+                    else:
+                        payload.update(status=terminal[game],score=1,moves=1)
+                    return httpx.Response(200,json=payload,request=httpx.Request(method,url))
+            actions={'mystery':('ask',{'suspect':'s1','question':'Where were you?'}),'kitchen':('cook',{'ingredients':['rice'],'allergies':[]}),'quiz':('answer',{'pick':0,'round':0})}
+            with patch.object(game_routes.httpx,'AsyncClient',FakeGameClient):
+                for game,(action,body) in actions.items():
+                    created=post('games/'+game+'/games',{'mode':'assessment'})
+                    if created.status_code!=200 or created.json().get('id')!=ids[game]:return False
+                    current=get('games/'+game+'/games/'+ids[game])
+                    if current.status_code!=200:return False
+                    finished=post('games/'+game+'/games/'+ids[game]+'/'+action,body)
+                    if finished.status_code!=200 or finished.json().get('status')!=terminal[game]:return False
+                    board=get('leaderboard/'+game)
+                    if board.status_code!=200 or board.json().get('personal_rank')!=1:return False
+            return True
+        expect('Authenticated game proxy and leaderboard responses audited (downstream stubbed)',game_and_leaderboard_responses)
+        def logout_everywhere():
+            login(email,'Final-Password-12345!')
+            old=client.cookies.get('arcade_refresh')
+            response=post('auth/logout-everywhere',{})
+            if response.status_code!=200 or client.cookies.get('arcade_access') or client.cookies.get('arcade_refresh'):return False
+            client.cookies.set('arcade_refresh',old)
+            denied=post('auth/refresh',{}).status_code==401
+            client.cookies.clear();login(email,'Final-Password-12345!')
+            return denied
+        expect('Logout everywhere revokes refresh sessions',logout_everywhere)
+        expect('Delete account',post('account/delete',{'password':'Final-Password-12345!'}).status_code==200 and get('me').status_code==401)
+        expect('All audited authenticated responses are secret-free and no-store',lambda:len(response_audit)>=30 and all(not item['issues'] for item in response_audit))
     Path(out).write_text(json.dumps(results,indent=2),encoding='utf-8');return 0 if all(r['pass'] for r in results) else 1
 
 def main():
