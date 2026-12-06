@@ -36,7 +36,7 @@ The successful Security verification workflow reported:
 - Full frontend npm audit: **0 vulnerabilities**.
 - Production-only frontend npm audit: **0 vulnerabilities**.
 - Python requirements audits: **0 known vulnerabilities** across 352 resolved dependency entries (gateway 33, mystery 100, kitchen 132, quiz 87).
-- Isolated account-security checks: **25/25 passed** on draft PR #5, including password hashing, login throttling, secure cookies, token tampering, refresh rotation/replay, password reset, account deletion and the focused authenticated-response secret/no-store audit.
+- Isolated account-security checks: **28/28 passed** on draft PR #5, including password hashing, login throttling, secure cookies, token tampering, refresh rotation/replay, password reset, password changes, account deletion, logout-everywhere, and authenticated game-proxy/leaderboard response auditing with downstream services stubbed.
 - Targeted secret scan: passed against tracked files and reachable Git history.
 
 These are point-in-time automated checks. The targeted scanner is not a substitute for a comprehensive independent penetration test.
