@@ -33,7 +33,9 @@ def play():
     return {'latency_s':time.perf_counter()-start,'actions':actions,'status':v['status']}
 
 def main():
-    if setting('LLM_PROVIDER','fake').lower()=='fake':raise RuntimeError('Real benchmark cannot use fake')
+    provider=setting('LLM_PROVIDER','fake').strip().lower()
+    if provider!='openai':raise RuntimeError('Assessment 6 benchmark requires OpenAI; no provider call was made.')
+    if setting('LLM_MODEL','').strip().lower()=='fake':raise RuntimeError('Configure the approved OpenAI model before benchmarking.')
     data={'game':GAME,'runs':[],'rows':[],'warmup':[],'complete':False,'error':None}
     for run in range(RUNS+1):
         before=len(CALLS);err=None
