@@ -111,7 +111,7 @@ Do not make another paid provider call until the usage-accounting issue is fixed
 2. Finish the authenticated endpoint and exception-response audit beyond the currently covered isolated account-flow and game-state checks.
 3. Consolidate AI safety evidence and map it explicitly to the assessment rubric.
 4. Recheck the complete assessment brief/rubric and produce the final evidence package.
-5. Review and merge PR #5 only after its final diff and required checks are accepted; it remains a draft and is not merged into `main`.
+5. PR #5 was subsequently reviewed, marked ready and squash-merged into `main` on 6 December 2026 as `19a8e65`.
 
 The existing successful fake-model result, installer artifacts and security evidence should be retained. Do not claim the outstanding items are complete, and do not treat this technical status document as an official mark.
 
@@ -155,3 +155,46 @@ This is the final scope for the current assessment submission; do not add option
 ### Submission disposition
 
 The application and no-cost verification work are substantially complete, but the assessment is not fully evidenced or ready to be represented as complete while the real-model benchmark and optimization comparison are outstanding. Preserve the current branch and successful 60/60 result. Submit the documented implementation evidence and disclose the real-benchmark limitation if the deadline does not permit a safe, measurable run.
+
+
+## Repository verification and submission handoff — 6 December 2026
+
+This section supersedes earlier statements in the dated history above about PR #5 still being a draft/unmerged. Those statements accurately described the repository at the time they were written, but are no longer current.
+
+### Repository state
+
+- PR #5, **Add routed game and leaderboard pages; improve assessment preflight**, was marked ready and squash-merged into `main`.
+- Merge commit: `19a8e65c1144d1cae89328a755514d66c0b88789`.
+- The merged implementation includes the Nuxt browser routes and separate leaderboards, benchmark/report tooling, authenticated-response checks, token budgets, provider-usage normalization, budget-settlement regression tests and diagnostic sanitization.
+- The repository's default branch now contains the PR #5 implementation. See [merged PR #5](https://github.com/eydditt/AI-Arcade/pull/5).
+
+### Verification on the merged PR head
+
+The following GitHub Actions runs completed successfully on PR head `fba38f0589746e176a5135f1dd733be36324034f`, which was then merged without changing that tested head:
+
+- **Security verification #98 — SUCCESS** ([run 47622810213](https://github.com/eydditt/AI-Arcade/actions/runs/47622810213)). Successful steps included Nuxt production build, full and production npm audits, all Python dependency audits, isolated account security checks, token-budget checks, report/benchmark compilation, provider usage normalization, token-budget settlement regression checks and tracked-file/reachable-history secret scanning.
+- **Player installer build #43 — SUCCESS** ([run 47622810248](https://github.com/eydditt/AI-Arcade/actions/runs/47622810248)). Windows x64 and Linux AMD64 installer build jobs passed. The release job was skipped because this was a pull-request build, not a version-tag release.
+- The existing **Fake model evaluation #17 — 60/60 passed** ([run 47552133904](https://github.com/eydditt/AI-Arcade/actions/runs/47552133904)) remains the preserved evaluation evidence. It is not a real-model quality benchmark and was not rerun as part of this merge.
+- The owner also ran local offline checks for provider usage normalization, sanitized diagnostics and token budget/isolation boundaries. These checks do not make OpenAI API calls.
+
+### Real-model benchmark — NOT COMPLETE
+
+- The attempted OpenAI benchmark stopped during the first Mystery warm-up. The provider returned HTTP 429 (rate limit); the attempt did not return verifiable input/output token usage or cost.
+- The partial record has unknown usage and unknown cost. It must not be reported as zero spend, a successful warm-up, or a completed benchmark.
+- No baseline real-model report, optimized real-model report, or measured optimization comparison exists. The required CSV, Markdown and `reports/summary.json` were therefore not generated.
+- Do not invent or manually populate those measurements. Complete this requirement only after provider quota/rate-limit access is available and usage/cost accounting is verified, within the approved spending ceiling and a provider-side limit.
+
+### Remaining limitations to disclose
+
+- Cross-provider live switching has not been validated.
+- Genuine token-level Mystery response streaming is not implemented; the UI uses a word-by-word reveal after the buffered response.
+- Kitchen and Quiz in-memory game/job state is not durable across service restarts.
+- The authenticated response audit is focused on tested account-flow responses; it is not an exhaustive scan of every authenticated route and exception path.
+- Live Langfuse deployment, access controls and retention policy have not been verified.
+- A comprehensive independent penetration test and production certification have not been performed.
+- The Windows installer was manually tested by the owner on their machine; a clean-machine install test and separate manual Linux install are not claimed.
+- The `v1.0.0` GitHub Release is a draft, not a published release.
+
+### Submission statement
+
+The latest implementation is merged into `main` and the listed automated security and installer CI checks passed. The recorded fake-model regression evaluation passed 60/60 cases. However, the real-model cost/latency benchmark and measured optimization comparison remain incomplete. This repository is **not a fully complete submission against every stated requirement**, and no official mark or pass grade is claimed. The remaining limitations above should be disclosed to the lecturer.
