@@ -45,7 +45,22 @@ def main():
         # If an underlying framework bypasses our metered client, refuse incomplete evidence.
         mincalls={'mystery':3,'kitchen':4,'quiz':30}[GAME]
         if metrics is not None and len(rows)<mincalls:err='Incomplete instrumentation: observed fewer than required provider calls'
-        if any(r.get('input_tokens') is None or r.get('output_tokens') is None or r.get('cost_usd') is None for r in rows):err='Provider token or price data missing; cost cannot be verified'
+        missing = []
+        for row in rows:
+            absent = [key for key in ('input_tokens','output_tokens','cost_usd') if row.get(key) is None]
+            if absent:
+                missing.append({
+                    'step': row.get('step'),
+                    'outcome': row.get('outcome'),
+                    'missing_fields': absent,
+                    'error_type': row.get('error_type'),
+                    'provider_status_code': row.get('provider_status_code'),
+                    'provider_error_code': row.get('provider_error_code'),
+                    'provider_request_id': row.get('provider_request_id'),
+                })
+        if missing:
+            data['usage_diagnostics'] = missing
+            err='Provider usage/cost incomplete; inspect allow-listed usage_diagnostics (no prompts, credentials or exception messages)'
         if not rows:err=err or 'No measured real provider calls'
         if any(r.get('model')=='fake' for r in rows):err='Fake model row in real benchmark'
         if run==0:data['warmup']=rows
