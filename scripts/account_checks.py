@@ -8,7 +8,8 @@ def worker(out):
     from unittest.mock import patch
     import httpx
     from gateway.main import app
-    from gateway.db import SessionLocal,User,ResetToken
+    from gateway.db import SessionLocal,User,ResetToken,now
+    from datetime import timedelta
     from gateway.accounts import digest
     from gateway import mailer,game_routes,config
     password='Eval-only-LongPassword!'; email='evaluation@example.com'; username='EvalPlayer';results=[];response_audit=[]
@@ -45,6 +46,9 @@ def worker(out):
         expect('Anonymous game rejected',lambda:post('games/mystery/games',{}).status_code==401)
         expect('Invalid email rejected',lambda:reg('not-an-email','InvalidEmail').status_code==400)
         expect('Short password rejected',lambda:reg('short@example.com','ShortUser','short').status_code==400)
+        expect('Common password rejected',lambda:reg('common@example.com','CommonUser','password123').status_code==400)
+        expect('Password cannot equal email',lambda:reg('same@example.com','SameUser','same@example.com').status_code==400)
+        expect('Unknown email and wrong password use the same generic response',lambda:(lambda a,b:a.status_code==b.status_code==401 and a.json()==b.json())(login('missing-generic@example.com','Wrong-Password!'),login(email,'Wrong-Password!')))
         expect('Reserved username rejected',lambda:reg('admin@example.com','admin').status_code==400)
         expect('Mismatch rejected',lambda:reg('mismatch@example.com','Mismatch',again='WrongPassword!').status_code==400)
         expect('Valid registration',lambda:reg().status_code==201)
@@ -98,9 +102,20 @@ def worker(out):
                 row=db.scalar(select(ResetToken).where(ResetToken.token_hash==digest(tokens[0])));ok=bool(row and row.token_hash!=tokens[0])
             a=post('auth/reset',{'token':tokens[0],'password':'New-Password-12345!'});b=post('auth/reset',{'token':tokens[0],'password':'AnotherPassword123!'});return ok and a.status_code==200 and b.status_code==400 and get('me').status_code==401
         expect('Reset token hashed, one-use, old session revoked',reset)
+        def expired_reset():
+            with patch.object(mailer,'send_reset',lambda e,t:tokens.append(t)):
+                sent=post('auth/forgot',{'email':email})
+            if sent.status_code!=200 or len(tokens)<2:return False
+            with SessionLocal() as db:
+                row=db.scalar(select(ResetToken).where(ResetToken.token_hash==digest(tokens[-1])))
+                if not row:return False
+                row.expires_at=now()-timedelta(minutes=1);db.commit()
+            return post('auth/reset',{'token':tokens[-1],'password':'Expired-Password-123!' }).status_code==400
+        expect('Expired reset token rejected',expired_reset)
         expect('New password works',lambda:login(email,'New-Password-12345!').status_code==200)
         expect('Username update needs current password',lambda:post('account/username',{'username':'ChangedName','password':'wrong'}).status_code==401)
         expect('Username update',lambda:post('account/username',{'username':'ChangedName','password':'New-Password-12345!'}).status_code==200)
+        expect('Case-insensitive duplicate username rejected',lambda:reg('taken-username@example.com','changedname').status_code==409)
         def change_password():
             login(email,'New-Password-12345!')
             response=post('account/password',{'current_password':'New-Password-12345!','new_password':'Final-Password-12345!'})
@@ -147,7 +162,7 @@ def worker(out):
             return denied
         expect('Logout everywhere revokes refresh sessions',logout_everywhere)
         expect('Delete account',lambda:post('account/delete',{'password':'Final-Password-12345!'}).status_code==200 and get('me').status_code==401)
-        expect('All audited authenticated responses are secret-free and no-store',lambda:len(response_audit)>=30 and all(not item['issues'] for item in response_audit))
+        expect('All audited authenticated responses are secret-free and no-store',lambda:len(response_audit)>=35 and all(not item['issues'] for item in response_audit))
     Path(out).write_text(json.dumps(results,indent=2),encoding='utf-8');return 0 if all(r['pass'] for r in results) else 1
 
 def main():
