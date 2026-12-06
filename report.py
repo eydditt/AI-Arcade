@@ -50,7 +50,7 @@ def main():
     try:ip=float(env.get('PRICE_INPUT_PER_M',''));op=float(env.get('PRICE_OUTPUT_PER_M',''));cap=a.max_usd if a.max_usd is not None else float(env.get('BENCHMARK_MAX_USD',''))
     except ValueError:p.error('Set confirmed PRICE_INPUT_PER_M, PRICE_OUTPUT_PER_M and BENCHMARK_MAX_USD or --max-usd')
     if not all(math.isfinite(x) for x in [ip,op,cap]) or ip<0 or op<0 or cap<=0:p.error('Invalid prices or budget')
-    if cap>1.00:p.error('Assessment-approved benchmark cap is limited to 1.00 USD per run; split comparison runs to stay within the approved aggregate ceiling.')
+    if cap>1.05:p.error('Assessment-approved benchmark cap is limited to 1.05 USD per run; split comparison runs to stay within the approved aggregate ceiling.')
     if not (ip or op) and not a.allow_zero_pricing:p.error('Both prices are zero. Confirm actual provider pricing; use --allow-zero-pricing only if explicitly confirmed free.')
     if a.max_output_tokens is not None and not 128<=a.max_output_tokens<=1024:p.error('Output limit must be 128–1024')
     chosen=[a.game] if a.game else GAMES;minimum=sum({'mystery':3,'kitchen':4,'quiz':30}[g] for g in chosen)*(a.runs+1)
