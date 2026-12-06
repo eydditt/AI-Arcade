@@ -91,6 +91,27 @@ def usage_of(response):
         return None,None
     return value(aliases['input']),value(aliases['output'])
 
+def safe_error_metadata(exc):
+    """Return allow-listed provider diagnostics; never persist exception messages."""
+    if exc is None:
+        return {}
+    result={'error_type':type(exc).__name__}
+    status=getattr(exc,'status_code',None)
+    if isinstance(status,int) and 100<=status<=599:
+        result['provider_status_code']=status
+    code=getattr(exc,'code',None)
+    if isinstance(code,(str,int)) and len(str(code))<=80:
+        result['provider_error_code']=str(code)
+    request_id=getattr(exc,'request_id',None)
+    response=getattr(exc,'response',None)
+    headers=getattr(response,'headers',None)
+    if not request_id and headers is not None:
+        try:request_id=headers.get('x-request-id') or headers.get('request-id')
+        except Exception:pass
+    if isinstance(request_id,str) and len(request_id)<=128 and all(ch.isalnum() or ch in '-_' for ch in request_id):
+        result['provider_request_id']=request_id
+    return result
+
 def params_for(params):
     p=dict(params);p['num_retries']=0;p['timeout']=45;p['stream']=False
     if not p.get('max_tokens') and not p.get('max_completion_tokens'):p['max_tokens']=1024
@@ -106,14 +127,18 @@ def call(game,step,**params):
     p=params_for(params);model=p['model']
     try:budget_hold=reserve_budget(p)
     except Exception as exc:raise MeterError(str(exc)) from None
-    hold=None;started=time.time();usage=(None,None);ok=False
+    hold=None;started=time.time();usage=(None,None);ok=False;diagnostics={}
     try:
         hold=reserve(p)
         response=litellm.completion(**p);usage=usage_of(response);ok=True;return response
-    except MeterError:raise
-    except Exception as exc:raise MeterError('Model provider request failed.') from None
+    except MeterError as exc:
+        diagnostics=safe_error_metadata(exc)
+        raise
+    except Exception as exc:
+        diagnostics=safe_error_metadata(exc)
+        raise MeterError('Model provider request failed.') from None
     finally:
-        settle(hold,usage,ok);settle_budget(budget_hold,usage if hold is not None else (0,0));record(game,step,started,*usage,model,outcome='ok' if ok else 'error')
+        settle(hold,usage,ok);settle_budget(budget_hold,usage if hold is not None else (0,0));record(game,step,started,*usage,model,outcome='ok' if ok else 'error',**diagnostics)
 
 @model_trace
 async def acall(game,step,**params):
@@ -121,11 +146,15 @@ async def acall(game,step,**params):
     p=params_for(params);model=p['model']
     try:budget_hold=reserve_budget(p)
     except Exception as exc:raise MeterError(str(exc)) from None
-    hold=None;started=time.time();usage=(None,None);ok=False
+    hold=None;started=time.time();usage=(None,None);ok=False;diagnostics={}
     try:
         hold=reserve(p)
         response=await litellm.acompletion(**p);usage=usage_of(response);ok=True;return response
-    except MeterError:raise
-    except Exception as exc:raise MeterError('Model provider request failed.') from None
+    except MeterError as exc:
+        diagnostics=safe_error_metadata(exc)
+        raise
+    except Exception as exc:
+        diagnostics=safe_error_metadata(exc)
+        raise MeterError('Model provider request failed.') from None
     finally:
-        settle(hold,usage,ok);settle_budget(budget_hold,usage if hold is not None else (0,0));record(game,step,started,*usage,model,outcome='ok' if ok else 'error')
+        settle(hold,usage,ok);settle_budget(budget_hold,usage if hold is not None else (0,0));record(game,step,started,*usage,model,outcome='ok' if ok else 'error',**diagnostics)
