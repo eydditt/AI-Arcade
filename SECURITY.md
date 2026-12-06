@@ -16,7 +16,7 @@ The application implements:
 
 The latest committed fake-model evaluation is verified by GitHub Actions: 60 of 60 evaluation cases passed across the three games (20 per game). The runner uses three repetitions per case by default. This verifies the tested application logic and security boundaries under the fake provider; it does not establish real-model quality or production security.
 
-The isolated account suite was rerun against the current source in GitHub Actions on 5 December 2026: **24 of 24 checks passed**. Coverage includes anonymous access rejection, input validation, Argon2id password storage, secure cookies, login throttling, token tampering, refresh rotation/replay, password reset, username changes and account deletion. The tests use an isolated SQLite database and do not alter real accounts. [Security verification run](https://github.com/eydditt/AI-Arcade/actions/runs/47552133949).
+The isolated account suite completed in GitHub Actions on 6 December 2026: **25 of 25 checks passed**. Coverage includes anonymous access rejection, input validation, Argon2id password storage, secure cookies, login throttling, token tampering, refresh rotation/replay, password reset, username changes, account deletion and a response audit. The response audit scans every HTTP response exercised by these account-flow tests for sensitive JSON fields, echoed test credentials, stack traces and missing `Cache-Control: no-store`. The tests use an isolated SQLite database and do not alter real accounts. [Security verification #18](https://github.com/eydditt/AI-Arcade/actions/runs/47601594969).
 
 ## 2. HTTPS deployment
 
@@ -110,7 +110,7 @@ The public-boundary smoke test passed all eight checks:
 
 Registration and normal gameplay for all three games were also tested using the fake model inside Docker.
 
-The public `scripts/smoke.py` checks the unauthenticated boundary and no longer has an `--internal` option. The account suite in `scripts/account_checks.py` now audits each HTTP response produced by its authenticated account-flow tests: it rejects sensitive response fields (passwords, hashes, tokens, email, internal/model secrets), echoed test credentials, stack traces and missing `Cache-Control: no-store`. The game evaluation worker separately checks game-state payloads for hidden fields. This is focused layered coverage, not an exhaustive scan of every authenticated gateway/game endpoint or every possible exception path. The added response-audit assertion is pending its CI run on [draft PR #5](https://github.com/eydditt/AI-Arcade/pull/5).
+The public `scripts/smoke.py` checks the unauthenticated boundary and no longer has an `--internal` option. The account suite in `scripts/account_checks.py` now audits each HTTP response produced by its authenticated account-flow tests: it rejects sensitive response fields (passwords, hashes, tokens, email, internal/model secrets), echoed test credentials, stack traces and missing `Cache-Control: no-store`. The game evaluation worker separately checks game-state payloads for hidden fields. This is focused layered coverage, not an exhaustive scan of every authenticated gateway/game endpoint or every possible exception path. The response-audit assertion passed in [Security verification #18](https://github.com/eydditt/AI-Arcade/actions/runs/47601594969) on [draft PR #5](https://github.com/eydditt/AI-Arcade/pull/5).
 
 ## 5. Secret management
 
@@ -154,7 +154,7 @@ The earlier Kitchen resolver conflict did not reproduce in this clean CI environ
 
 The repository now includes the `Security verification` GitHub Actions workflow. It runs on pull requests targeting `main` and pushes to `main`, installs the locked frontend dependencies, audits full and production Node dependency trees, audits all four Python requirements files, runs isolated account checks and scans tracked files plus reachable Git history. Audit reports and the account-test JSON are uploaded as a 14-day workflow artifact.
 
-Latest successful run: [Security verification — 5 December 2026](https://github.com/eydditt/AI-Arcade/actions/runs/47552133949).
+Latest successful main-branch run: [Security verification #13 — 5 December 2026](https://github.com/eydditt/AI-Arcade/actions/runs/47552133949). The routed assessment branch also passed [Security verification #18 — 6 December 2026](https://github.com/eydditt/AI-Arcade/actions/runs/47601594969).
 
 These are point-in-time results from the package versions resolved by the audit. They do not guarantee that future releases or undisclosed vulnerabilities are absent. Rerun the workflow after dependency changes and before release.
 
