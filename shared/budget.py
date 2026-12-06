@@ -40,11 +40,12 @@ def _limits():
     try:
         game = int(setting('ARCADE_GAME_TOKEN_BUDGET', '40000'))
         daily = int(setting('ARCADE_DAILY_TOKEN_BUDGET', '200000'))
+        monthly = int(setting('ARCADE_MONTHLY_TOKEN_BUDGET', '2000000'))
     except ValueError:
         raise RuntimeError('Token budget settings must be integers.') from None
-    if game < 1 or daily < game:
-        raise RuntimeError('Daily token budget must be at least the per-game budget.')
-    return game, daily
+    if game < 1 or daily < game or monthly < daily:
+        raise RuntimeError('Token budgets must satisfy monthly >= daily >= per-game > 0.')
+    return game, daily, monthly
 
 def _estimate(params):
     payload = json.dumps(
@@ -67,10 +68,15 @@ def reserve_budget(params):
         return None
     game = fields.get('game')
     game_id = fields.get('game_id')
-    game_limit, daily_limit = _limits()
+    game_limit, daily_limit, monthly_limit = _limits()
     amount = _estimate(params)
-    date = datetime.now(timezone.utc).strftime('%Y-%m-%d')
-    reservations = [(f'arcade:tokens:daily:{player}:{date}', daily_limit, 172800)]
+    now = datetime.now(timezone.utc)
+    date = now.strftime('%Y-%m-%d')
+    month = now.strftime('%Y-%m')
+    reservations = [
+        (f'arcade:tokens:monthly:{player}:{month}', monthly_limit, 5356800),
+        (f'arcade:tokens:daily:{player}:{date}', daily_limit, 172800)
+    ]
     if isinstance(game, str) and isinstance(game_id, str) and game_id:
         reservations.insert(0, (f'arcade:tokens:game:{player}:{game}:{game_id}', game_limit, 86400))
     client = _client()
