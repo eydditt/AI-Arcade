@@ -19,9 +19,9 @@ This document records implementation and verification evidence. It is not an off
 
 ### 2. Automated GitHub Actions evidence
 
-All three workflows completed successfully for commit `96be105`:
+The Security verification and Fake model evaluation workflows completed successfully for commit `96be105`. The Player installer workflow #8 completed successfully from the `v1.0.0` tag (commit `924a672`):
 
-- **Build player installers #8 — SUCCESS.** Windows x64 EXE and Debian/Ubuntu AMD64 DEB builds completed from the `v1.0.0` tag. [Workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47555057191).
+- **Build player installers #8 — SUCCESS.** Windows x64 EXE and Debian/Ubuntu AMD64 DEB builds completed from the `v1.0.0` tag (commit `924a672`). [Workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47555057191).
 - **Security verification #13 — SUCCESS.** Dependency audits, isolated account-security checks and targeted secret scanning completed successfully. [Workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47552133949).
 - **Fake model evaluation #17 — SUCCESS.** Midnight Mansion 20/20, Fridge Wars 20/20 and Quiz Showdown 20/20; total **60/60 cases passed**. [Workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47552133904).
 
@@ -56,7 +56,7 @@ These are point-in-time automated checks. The targeted scanner is not a substitu
 
 ## Known limitations
 
-- The current assessment branch adds browser routes for the picker, three game screens and three standalone leaderboards; its Nuxt build must pass before the route change is described as verified.
+- Branch `fix/assessment-6-routes-and-preflight` adds browser routes for the picker, three game screens and three standalone leaderboards, a canonical date-named copy of the existing fake evaluation result, and report instructions. These changes are pending Nuxt CI verification and merge; the fake evaluation has not been rerun.
 - No comprehensive independent penetration test has been performed.
 - No warm-up plus 20 measured real games per game, optimization comparison or real-model benchmark report has been completed.
 - Cross-provider live switching and validation remain outstanding.
