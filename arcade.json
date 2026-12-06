@@ -70,5 +70,19 @@
     "http://127.0.0.1:8103"
   ],
   "eval_command": "python evals/run.py --model fake",
-  "report_command": "python report.py --runs 20 --yes"
+  "report_command": "python report.py --runs 20 --yes",
+  "pages": {
+    "login": "/login",
+    "picker": "/",
+    "games": {
+      "mystery": "/games/mystery",
+      "kitchen": "/games/kitchen",
+      "quiz": "/games/quiz"
+    },
+    "leaderboards": {
+      "mystery": "/games/mystery/leaderboard",
+      "kitchen": "/games/kitchen/leaderboard",
+      "quiz": "/games/quiz/leaderboard"
+    }
+  }
 }
