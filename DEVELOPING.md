@@ -52,6 +52,7 @@ pip-audit -r quiz/requirements.txt
 
 python -m pip install -r gateway/requirements.txt
 python scripts/account_checks.py
+PYTHONPATH=. python scripts/budget_checks.py
 python scripts/scan_secrets.py
 ```
 
