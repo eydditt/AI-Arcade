@@ -38,7 +38,7 @@ def _client():
 
 def _limits():
     try:
-        game = int(setting('ARCADE_GAME_TOKEN_BUDGET', '40000'))
+        game = int(setting('ARCADE_GAME_TOKEN_BUDGET', '60000'))
         daily = int(setting('ARCADE_DAILY_TOKEN_BUDGET', '200000'))
         monthly = int(setting('ARCADE_MONTHLY_TOKEN_BUDGET', '2000000'))
     except ValueError:
