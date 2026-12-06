@@ -21,11 +21,17 @@ def reserve(params):
     global _reserved,_calls
     if 'ARCADE_BENCHMARK_MAX_USD' not in os.environ:return None
     ip,op=pricing();cap=float(os.environ['ARCADE_BENCHMARK_MAX_USD']);max_calls=int(os.getenv('ARCADE_BENCHMARK_MAX_CALLS','2000'))
-    # Upper estimate from UTF-8 message/tool bytes plus fixed framing allowance.
-    # Provider-side retries/cache/reasoning billing can differ; provider quota is the hard cap.
+    if not all(math.isfinite(x) and x>0 for x in (ip,op,cap)) or max_calls<1:
+        raise MeterError('Benchmark needs positive token prices, a positive USD cap, and a positive call limit')
+    multiplier=float(os.getenv('ARCADE_BENCHMARK_RESERVE_MULTIPLIER','2.0'))
+    if not math.isfinite(multiplier) or not 1.0<=multiplier<=3.0:
+        raise MeterError('Invalid benchmark reservation multiplier')
+    # Conservative byte-based input estimate plus max output tokens. A 2x margin
+    # reserves headroom for tokenizer variance and provider-side accounting.
+    # Retries are disabled; provider-side spending limits remain the final safeguard.
     count=len(json.dumps({'messages':params.get('messages'),'tools':params.get('tools')},default=str,ensure_ascii=False).encode('utf-8'))+2048
     out=max(int(params.get('max_tokens') or 1024),int(params.get('max_completion_tokens') or 0))
-    estimate=(count*ip+out*op)/1e6
+    estimate=((count*ip+out*op)/1e6)*multiplier
     with _lock:
         if _halt or _calls>=max_calls or _spent+_reserved+estimate>cap:raise MeterError('Benchmark budget/call limit reached')
         _calls+=1;_reserved+=estimate
