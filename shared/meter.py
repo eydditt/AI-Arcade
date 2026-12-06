@@ -55,12 +55,41 @@ def settle(hold,usage,ok):
             if _spent>float(os.environ['ARCADE_BENCHMARK_MAX_USD']):_halt=True
 
 def usage_of(response):
+    """Normalize token usage from Chat Completions and Responses-style payloads."""
     usage=getattr(response,'usage',None)
-    if usage is None and isinstance(response,dict):usage=response.get('usage')
-    def value(name):
-        n=usage.get(name) if isinstance(usage,dict) else getattr(usage,name,None)
-        return n if isinstance(n,int) and n>=0 else None
-    return value('prompt_tokens'),value('completion_tokens')
+    if usage is None and isinstance(response,dict):
+        usage=response.get('usage') or response.get('usage_metadata')
+    if usage is not None and not isinstance(usage,dict):
+        # LiteLLM/provider SDK versions expose usage as Pydantic or SDK objects.
+        for method in ('model_dump','to_dict'):
+            fn=getattr(usage,method,None)
+            if callable(fn):
+                try:
+                    converted=fn()
+                    if isinstance(converted,dict):
+                        usage=converted
+                        break
+                except Exception:
+                    pass
+    aliases={
+        'input':('prompt_tokens','input_tokens','input_token_count'),
+        'output':('completion_tokens','output_tokens','output_token_count')
+    }
+    def value(names):
+        for name in names:
+            n=usage.get(name) if isinstance(usage,dict) else getattr(usage,name,None)
+            if isinstance(n,bool) or n is None:
+                continue
+            try:
+                parsed=int(n)
+            except (TypeError,ValueError,OverflowError):
+                continue
+            if parsed>=0 and (not isinstance(n,float) or n.is_integer()):
+                return parsed
+        return None
+    if usage is None:
+        return None,None
+    return value(aliases['input']),value(aliases['output'])
 
 def params_for(params):
     p=dict(params);p['num_retries']=0;p['timeout']=45;p['stream']=False
