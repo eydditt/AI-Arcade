@@ -128,7 +128,7 @@ def main():
         "", "| Game | Metric | Baseline | Optimized | Change |",
         "|---|---|---:|---:|---:|",
     ]
-    metrics = ("calls_avg", "latency_call_p95", "latency_game_p95", "tokens_in_avg", "tokens_out_avg", "cost_game_avg", "cost_game_max", "error_rate", "retry_rate")
+    metrics = ("success_rate", "calls_avg", "latency_call_p95", "latency_game_p95", "tokens_in_avg", "tokens_out_avg", "cost_game_avg", "cost_game_max", "error_rate", "retry_rate")
     for game in GAMES:
         b = baseline_summary["games"][game]
         o = optimized_summary["games"][game]
