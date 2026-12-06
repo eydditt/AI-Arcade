@@ -123,3 +123,13 @@ Latest audited PR head: `81fe7b06ad22ed2683c56c9a57feb82bb5ce78d6`.
 - The new `scripts/check_budget_settlement.py` covers synchronous and asynchronous settlement, retention of reservations when provider usage is unknown, and release when a budget check rejects before the provider call. These checks use local stubs and do not call OpenAI.
 - **Installer workflow #36** ([run 47618837593](https://github.com/eydditt/AI-Arcade/actions/runs/47618837593)) and **Fake model evaluation #76** ([run 47618837568](https://github.com/eydditt/AI-Arcade/actions/runs/47618837568)) were still running at the time of this update. The evaluation was automatically triggered by the PR workflow; no manual rerun was initiated.
 - PR #5 remains draft and unmerged. No real-model benchmark was initiated in this follow-up.
+
+## Benchmark diagnostics follow-up — 6 December 2026
+
+Latest benchmark diagnostics change: `54a7577b47847df0f71994726b1b070ccfe7fa6d`.
+
+- `scripts/report_worker.py` now preserves a safe `usage_diagnostics` list in partial benchmark JSON when token/cost fields are unavailable. Each entry contains only the step, outcome, missing field names, allow-listed provider error type/status/code/request ID. It does not store prompts, credentials or raw exception text.
+- This improves diagnosis of the earlier failed Mystery warm-up; it does **not** establish that provider usage is now available, and it does not convert the earlier attempt into a successful or zero-cost result.
+- **Security verification #95 — SUCCESS** ([run 47621102344](https://github.com/eydditt/AI-Arcade/actions/runs/47621102344)). The updated worker and benchmark code passed the security workflow, including Python compilation, budget/usage regression checks, account checks, dependency audits and secret scanning.
+- **Player installer workflow #40** ([run 47621102277](https://github.com/eydditt/AI-Arcade/actions/runs/47621102277)) was still running when this entry was written.
+- No new OpenAI benchmark call was made. The real-model benchmark and baseline/optimized comparison remain outstanding. PR #5 remains draft and unmerged.
