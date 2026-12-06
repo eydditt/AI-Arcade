@@ -60,13 +60,21 @@ def main():
 
     def daily_limit():
         for index in range(3):
-            hold = reserve_budget(PARAMS)
-            if not hold:
-                return False
-            # Retain the reservation: unknown usage must not free budget.
+            token = context.set({**context.get(), 'game_id': f'{index:032x}'})
+            try:
+                hold = reserve_budget(PARAMS)
+                if not hold:
+                    return False
+                # Retain the reservation: unknown usage must not free budget.
+            finally:
+                context.reset(token)
         try:
-            reserve_budget(PARAMS)
-            return False
+            token = context.set({**context.get(), 'game_id': 'f'*32})
+            try:
+                reserve_budget(PARAMS)
+                return False
+            finally:
+                context.reset(token)
         except RuntimeError as exc:
             return 'Token budget reached' in str(exc)
     expect('Daily token budget blocks across games', lambda: with_context('AA-444444444444', 'quiz', 'e'*32, daily_limit))
