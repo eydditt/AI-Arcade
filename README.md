@@ -56,6 +56,7 @@ Each leaderboard shows the top ten with username and Game ID (never email), plus
 ## Known limitations
 
 - Fake-mode evaluation is not a real-model quality benchmark.
+- Real model calls have pre-call per-game, daily and monthly token reservations (defaults: 40,000 / 200,000 / 2,000,000 tokens); the Developer build shares counters through Redis.
 - Cross-provider live validation and a measured real-model benchmark remain outstanding.
 - Mystery suspect replies use a word-by-word reveal in the Nuxt UI; the backend response is currently buffered rather than streamed token-by-token.
 - Kitchen and Quiz in-memory game/job state is not durable across service restarts.
