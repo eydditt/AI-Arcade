@@ -38,7 +38,7 @@ def event(service, step, outcome="ok", **fields):
     logger.info(json.dumps(row))
 
 def record(game, step, started, input_tokens,
-           output_tokens, model, outcome="ok", retries=0):
+           output_tokens, model, outcome="ok", retries=0, **diagnostics):
 
     ended = time.time()
 
@@ -58,6 +58,11 @@ def record(game, step, started, input_tokens,
         "outcome": outcome,
         "retries": retries
     }
+    # Only allow-listed, non-content provider diagnostics may be persisted.
+    for key in ("error_type", "provider_status_code", "provider_error_code", "provider_request_id"):
+        value = diagnostics.get(key)
+        if value is not None:
+            row[key] = value
 
     from shared.arcade import setting
     import math
