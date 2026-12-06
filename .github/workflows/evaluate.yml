@@ -4,7 +4,8 @@ on:
   # Frontend/docs/results-only changes are covered by the frontend build and security workflow.
   pull_request:
     paths:
-      - 'shared/**'
+      - 'shared/fake_model.py'
+      - 'shared/model_adapter.py'
       - 'mystery/**'
       - 'kitchen/**'
       - 'quiz/**'
