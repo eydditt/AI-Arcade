@@ -89,6 +89,9 @@ jobs:
           PYTHONPATH: .
         run: python scripts/budget_checks.py
 
+      - name: Compile report and benchmark tools
+        run: python -m py_compile report.py scripts/report_worker.py scripts/benchmark_compare.py shared/meter.py shared/budget.py
+
       - name: Scan tracked files and reachable Git history for secrets
         id: secret_scan
         continue-on-error: true
