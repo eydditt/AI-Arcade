@@ -2,6 +2,20 @@
 
 A model-configurable, pixel-art arcade with three AI games, developed for SHRDC Assessment 6 — Introduction to Application Design & System Architecture.
 
+## Play
+
+The project includes candidate standalone installers for Windows x64 and Debian/Ubuntu AMD64. The successful CI artifacts are available from [Build player installers #8](https://github.com/eydditt/AI-Arcade/actions/runs/47555057191). A `v1.0.0` tag triggers the repository workflow to rebuild both installers and create a draft GitHub release after both builds pass.
+
+To use the launcher, install the relevant package, open AI Arcade, enter the provider/model/key settings, use **Test key**, then select **Start arcade**. Optional Gmail/app-password settings enable reset mail; otherwise reset mail is disabled. Closing the launcher stops its services. Player settings and SQLite data remain in the per-user data folder.
+
+The launcher stores model credentials in a local settings file; they are not encrypted at rest. Do not use a shared Windows account or expose that file.
+
+**Average cost per game:** Not yet measured. The required 20-real-run-per-game report and measured optimization comparison are pending explicit approval. Practice/fake mode is free but is not a real-model cost estimate.
+
+- **Midnight Mansion:** investigate the mansion, question suspects, collect evidence and confirm an accusation.
+- **Fridge Wars:** prepare recipes using ingredients and allergy constraints; arcade mode adds orders, catalog, chopping and timing.
+- **Quiz Showdown:** compete against AI contestants in assessment and arcade modes.
+
 ## Assessment build and verification
 
 **Latest verified application commit:** `96be105` on `main`.
@@ -24,17 +38,13 @@ The launcher allows the user to configure the model provider, model ID and API k
 
 Provider configuration is separated from game logic. Automated fake-mode coverage does not establish model quality or prove that every live provider has been validated.
 
-## Play
+## Troubleshooting
 
-The project includes candidate standalone installers for Windows x64 and Debian/Ubuntu AMD64. The successful CI artifacts are available from [Build player installers #8](https://github.com/eydditt/AI-Arcade/actions/runs/47555057191). A `v1.0.0` tag triggers the repository workflow to rebuild both installers and create a draft GitHub release after both builds pass.
-
-To use the launcher, install the relevant package, open AI Arcade, enter the provider/model/key settings, use **Test key**, then select **Start arcade**. Optional Gmail/app-password settings enable reset mail; otherwise reset mail is disabled. Closing the launcher stops its services. Player settings and SQLite data remain in the per-user data folder.
-
-The launcher stores model credentials in a local settings file; they are not encrypted at rest. Do not use a shared Windows account or expose that file.
-
-- **Midnight Mansion:** investigate the mansion, question suspects, collect evidence and confirm an accusation.
-- **Fridge Wars:** prepare recipes using ingredients and allergy constraints; arcade mode adds orders, catalog, chopping and timing.
-- **Quiz Showdown:** compete against AI contestants in assessment and arcade modes.
+- **The app does not open:** confirm the installer matches your operating system and architecture, then launch AI Arcade again. If it still fails, include the operating system and the non-secret error message when reporting the issue.
+- **The model connection fails:** check the provider, exact model ID and API key in first-run settings, use **Test key**, and confirm your provider account has quota and network access.
+- **Forgot password is unavailable:** password reset requires the optional email settings. Configure them on first run or ask the developer to enable the local Mailpit setup for development.
+- **A game is busy or slow:** wait for the current request to finish; do not start a second cooking job while the first is running.
+- **Do not share credentials:** never paste API keys, passwords, reset links or private settings files into a bug report.
 
 ## Pages and leaderboard rules
 
