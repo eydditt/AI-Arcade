@@ -42,7 +42,9 @@ def emit(all_data,env,date,cap):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--runs',type=int,default=20);p.add_argument('--yes',action='store_true');p.add_argument('--max-usd',type=float);p.add_argument('--max-calls',type=int,default=2000);p.add_argument('--game',choices=GAMES);p.add_argument('--allow-zero-pricing',action='store_true');p.add_argument('--max-output-tokens',type=int);a=p.parse_args();env=env_values()
     if not 1<=a.runs<=20 or a.max_calls<=0:p.error('Use 1–20 runs and a positive call cap')
-    if env.get('LLM_PROVIDER','fake').lower()=='fake' or not env.get('LLM_MODEL'):p.error('Configure a real model in .env before benchmarking')
+    provider=env.get('LLM_PROVIDER','fake').strip().lower()
+    if provider!='openai':p.error('Assessment 6 benchmark provider is OpenAI. Set LLM_PROVIDER=openai; no provider calls have been made.')
+    if not env.get('LLM_MODEL') or env.get('LLM_MODEL','').strip().lower()=='fake':p.error('Configure the approved OpenAI model in .env before benchmarking')
     try:ip=float(env.get('PRICE_INPUT_PER_M',''));op=float(env.get('PRICE_OUTPUT_PER_M',''));cap=a.max_usd if a.max_usd is not None else float(env.get('BENCHMARK_MAX_USD',''))
     except ValueError:p.error('Set confirmed PRICE_INPUT_PER_M, PRICE_OUTPUT_PER_M and BENCHMARK_MAX_USD or --max-usd')
     if not all(math.isfinite(x) for x in [ip,op,cap]) or ip<0 or op<0 or cap<=0:p.error('Invalid prices or budget')
