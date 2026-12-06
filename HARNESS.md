@@ -9,7 +9,7 @@
 | Cost / loops | 15 questions; provider timeout; Redis-backed per-game, daily and monthly token reservations before model calls | Three attempts (two redos), one running job per player; Redis-backed per-game and daily token reservations before model calls | 5 assessment or 10 arcade rounds; one answer per round; Redis-backed per-game and daily token reservations before model calls |
 | Failure handling | Model error translated to 503; rollback must be proven | Failed job with generic message; no served result | Build next state before committing it; timeout/retry behavior requires real run |
 | Human confirmation | LangGraph interrupt before judge | Not required | Not required |
-| Trace | JSON logs and request context; restricted prompt trace pending | JSON logs; new provider meter needs runtime verification | JSON logs; new provider meter needs runtime verification |
+| Trace | Structured JSON logs and optional Langfuse generation trace; content capture is explicit opt-in | Structured JSON logs and optional Langfuse generation trace; content capture is explicit opt-in | Structured JSON logs and optional Langfuse generation trace; content capture is explicit opt-in |
 | Player-visible progress | Suspect dialogue reveals word by word after the response arrives; transport-level token streaming is not implemented | Background job status is polled and the UI shows agent progress | Server timer, round status and opponent results are displayed; provider streaming is not used |
 
 ## Repeatable attacks and evidence
