@@ -27,7 +27,7 @@ The Security verification and Fake model evaluation workflows completed successf
 
 The fake evaluation uses three repetitions per case by default. This is regression evidence for fake mode, not proof of real-model quality.
 
-The routed frontend changes are under draft [PR #5](https://github.com/eydditt/AI-Arcade/pull/5). Security verification #14 passed on that branch, including the new Nuxt production build, dependency audits, 24 account checks and secret scan. The fake evaluation workflow was intentionally skipped because no game logic, evaluation runner or case files changed. [Security verification #14](https://github.com/eydditt/AI-Arcade/actions/runs/47601126269).
+The routed frontend and response-audit changes are under draft [PR #5](https://github.com/eydditt/AI-Arcade/pull/5). Security verification #18 passed on the latest branch commit, including the Nuxt production build, dependency audits, 25 account checks (including the new authenticated response audit) and secret scan. The fake evaluation workflow was intentionally skipped because no game logic, evaluation runner or case files changed. [Security verification #18](https://github.com/eydditt/AI-Arcade/actions/runs/47601594969).
 
 ### 3. Security and dependency evidence
 
@@ -36,7 +36,7 @@ The successful Security verification workflow reported:
 - Full frontend npm audit: **0 vulnerabilities**.
 - Production-only frontend npm audit: **0 vulnerabilities**.
 - Python requirements audits: **0 known vulnerabilities** across 352 resolved dependency entries (gateway 33, mystery 100, kitchen 132, quiz 87).
-- Isolated account-security checks: **24/24 passed**, including password hashing, login throttling, secure cookies, token tampering, refresh rotation/replay, password reset and account deletion.
+- Isolated account-security checks: **25/25 passed** on draft PR #5, including password hashing, login throttling, secure cookies, token tampering, refresh rotation/replay, password reset, account deletion and the focused authenticated-response secret/no-store audit.
 - Targeted secret scan: passed against tracked files and reachable Git history.
 
 These are point-in-time automated checks. The targeted scanner is not a substitute for a comprehensive independent penetration test.
@@ -58,7 +58,8 @@ These are point-in-time automated checks. The targeted scanner is not a substitu
 
 ## Known limitations
 
-- Draft [PR #5](https://github.com/eydditt/AI-Arcade/pull/5) adds browser routes for the picker, three game screens and three standalone leaderboards, a canonical date-named copy of the existing fake evaluation result, and report instructions. Its Nuxt production build and Security verification #14 passed; the branch is not yet merged. The fake evaluation has not been rerun.
+- Draft [PR #5](https://github.com/eydditt/AI-Arcade/pull/5) adds browser routes for the picker, three game screens and three standalone leaderboards, a canonical date-named copy of the existing fake evaluation result, report instructions and a focused authenticated-response audit. Its Nuxt production build and Security verification #18 passed; the branch is not yet merged. The fake evaluation has not been rerun.
+- The authenticated-response audit covers the account-flow responses exercised by its isolated test suite, while game-state payloads are checked by the evaluation worker. An exhaustive scan across every authenticated gateway/game endpoint and exception path has not been performed.
 - No comprehensive independent penetration test has been performed.
 - No warm-up plus 20 measured real games per game, optimization comparison or real-model benchmark report has been completed.
 - Cross-provider live switching and validation remain outstanding.
