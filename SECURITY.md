@@ -110,7 +110,7 @@ The public-boundary smoke test passed all eight checks:
 
 Registration and normal gameplay for all three games were also tested using the fake model inside Docker.
 
-The current `scripts/smoke.py` checks the public boundary. It is not a comprehensive authenticated response scanner and no longer has an `--internal` option.
+The public `scripts/smoke.py` checks the unauthenticated boundary and no longer has an `--internal` option. The account suite in `scripts/account_checks.py` now audits each HTTP response produced by its authenticated account-flow tests: it rejects sensitive response fields (passwords, hashes, tokens, email, internal/model secrets), echoed test credentials, stack traces and missing `Cache-Control: no-store`. The game evaluation worker separately checks game-state payloads for hidden fields. This is focused layered coverage, not an exhaustive scan of every authenticated gateway/game endpoint or every possible exception path. The added response-audit assertion is pending its CI run on [draft PR #5](https://github.com/eydditt/AI-Arcade/pull/5).
 
 ## 5. Secret management
 
