@@ -1,0 +1,19 @@
+"""Offline regression checks for provider usage normalization; never calls a model."""
+from types import SimpleNamespace
+from shared.meter import usage_of
+
+CASES = [
+    ({"usage": {"prompt_tokens": 11, "completion_tokens": 7}}, (11, 7)),
+    ({"usage": {"input_tokens": 13, "output_tokens": 5}}, (13, 5)),
+    ({"usage_metadata": {"input_token_count": 17, "output_token_count": 3}}, (17, 3)),
+    (SimpleNamespace(usage=SimpleNamespace(prompt_tokens=19, completion_tokens=2)), (19, 2)),
+    (SimpleNamespace(usage=SimpleNamespace(input_tokens=23, output_tokens=1)), (23, 1)),
+    ({"usage": {"prompt_tokens": None, "input_tokens": 29, "completion_tokens": None, "output_tokens": 4}}, (29, 4)),
+    ({"usage": None}, (None, None)),
+]
+
+for payload, expected in CASES:
+    actual = usage_of(payload)
+    assert actual == expected, f"{payload!r}: expected {expected}, got {actual}"
+
+print(f"PASS: {len(CASES)} offline provider-usage normalization cases")
