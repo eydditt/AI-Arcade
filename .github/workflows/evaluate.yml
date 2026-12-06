@@ -15,7 +15,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'shared/**'
+      - 'shared/fake_model.py'
+      - 'shared/model_adapter.py'
       - 'mystery/**'
       - 'kitchen/**'
       - 'quiz/**'
