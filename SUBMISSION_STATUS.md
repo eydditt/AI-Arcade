@@ -21,7 +21,7 @@ This document records implementation and verification evidence. It is not an off
 
 All three workflows completed successfully for commit `96be105`:
 
-- **Build player installers #7 — SUCCESS.** Windows x64 EXE and Debian/Ubuntu AMD64 DEB builds completed. [Workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47552326611).
+- **Build player installers #8 — SUCCESS.** Windows x64 EXE and Debian/Ubuntu AMD64 DEB builds completed from the `v1.0.0` tag. [Workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47555057191).
 - **Security verification #13 — SUCCESS.** Dependency audits, isolated account-security checks and targeted secret scanning completed successfully. [Workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47552133949).
 - **Fake model evaluation #17 — SUCCESS.** Midnight Mansion 20/20, Fridge Wars 20/20 and Quiz Showdown 20/20; total **60/60 cases passed**. [Workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47552133904).
 
@@ -56,6 +56,7 @@ These are point-in-time automated checks. The targeted scanner is not a substitu
 
 ## Known limitations
 
+- The current assessment branch adds browser routes for the picker, three game screens and three standalone leaderboards; its Nuxt build must pass before the route change is described as verified.
 - No comprehensive independent penetration test has been performed.
 - No warm-up plus 20 measured real games per game, optimization comparison or real-model benchmark report has been completed.
 - Cross-provider live switching and validation remain outstanding.
@@ -68,7 +69,7 @@ These limitations should be disclosed. They do not negate the specific successfu
 
 ## Final assessment status
 
-**Implementation and recorded verification evidence are complete for the checks listed in this document.** No additional fake-model evaluation rerun is planned for this assessment. The successful run #17 is the final recorded 60-case result unless source code changes or the lecturer specifically requests another run.
+**Core implementation and the specific verification checks listed above are complete; the known limitations below remain outstanding.** The successful fake-model run #17 is preserved as the final recorded 60-case result. Do not rerun it merely to refresh timestamps or filenames.
 
 The optional `v1.0.0` tag invokes the installer packaging workflow and creates a draft release after both installer builds pass. The fake-model evaluation workflow is configured for pushes to `main` and pull requests, not version-tag pushes.
 
