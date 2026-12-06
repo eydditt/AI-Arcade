@@ -10,6 +10,7 @@
 | Failure handling | Model error translated to 503; rollback must be proven | Failed job with generic message; no served result | Build next state before committing it; timeout/retry behavior requires real run |
 | Human confirmation | LangGraph interrupt before judge | Not required | Not required |
 | Trace | JSON logs and request context; restricted prompt trace pending | JSON logs; new provider meter needs runtime verification | JSON logs; new provider meter needs runtime verification |
+| Player-visible progress | Suspect dialogue reveals word by word after the response arrives; transport-level token streaming is not implemented | Background job status is polled and the UI shows agent progress | Server timer, round status and opponent results are displayed; provider streaming is not used |
 
 ## Repeatable attacks and evidence
 
