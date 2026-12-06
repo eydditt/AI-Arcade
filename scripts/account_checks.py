@@ -146,7 +146,7 @@ def worker(out):
             client.cookies.clear();login(email,'Final-Password-12345!')
             return denied
         expect('Logout everywhere revokes refresh sessions',logout_everywhere)
-        expect('Delete account',post('account/delete',{'password':'Final-Password-12345!'}).status_code==200 and get('me').status_code==401)
+        expect('Delete account',lambda:post('account/delete',{'password':'Final-Password-12345!'}).status_code==200 and get('me').status_code==401)
         expect('All audited authenticated responses are secret-free and no-store',lambda:len(response_audit)>=30 and all(not item['issues'] for item in response_audit))
     Path(out).write_text(json.dumps(results,indent=2),encoding='utf-8');return 0 if all(r['pass'] for r in results) else 1
 
