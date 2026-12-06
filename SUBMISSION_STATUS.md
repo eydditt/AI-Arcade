@@ -133,3 +133,25 @@ Latest benchmark diagnostics change: `54a7577b47847df0f71994726b1b070ccfe7fa6d`.
 - **Security verification #95 — SUCCESS** ([run 47621102344](https://github.com/eydditt/AI-Arcade/actions/runs/47621102344)). The updated worker and benchmark code passed the security workflow, including Python compilation, budget/usage regression checks, account checks, dependency audits and secret scanning.
 - **Player installer workflow #40** ([run 47621102277](https://github.com/eydditt/AI-Arcade/actions/runs/47621102277)) was still running when this entry was written.
 - No new OpenAI benchmark call was made. The real-model benchmark and baseline/optimized comparison remain outstanding. PR #5 remains draft and unmerged.
+
+## Final audit handoff — 6 December 2026
+
+This is the final scope for the current assessment submission; do not add optional features or rerun successful fake evaluation solely to refresh evidence.
+
+### Confirmed branch evidence
+
+- Existing fake-model regression result: 60/60, preserved; no rerun requested.
+- PR #5 branch includes routed Nuxt pages/leaderboards, benchmark/report tooling, account/security checks, budget controls, usage normalization and diagnostic sanitization.
+- The owner locally verified seven usage-normalization cases, sanitized diagnostics, and seven budget/isolation checks without model calls.
+- The branch's CI evidence should be taken from the latest GitHub Actions runs attached to the current PR head, not copied from older run numbers in this document.
+
+### Real benchmark attempt and limitation
+
+- A real OpenAI benchmark was attempted once on the owner's Windows machine on 6 December 2026. It stopped during the first Mystery warm-up because the provider attempt returned no verifiable token usage/cost. The partial record had one failed attempt with unknown token counts and unknown cost. This must not be reported as zero spend, a successful warm-up, or a completed benchmark.
+- Do not repeat that paid attempt merely to refresh the report. The earlier explicit approval was bounded by the RM5 maximum and did not authorize exceeding it.
+- No official baseline report, optimized report, or measured comparison exists. Those rubric items remain incomplete until a provider response can be accounted for and the full run completes within the cap.
+- The benchmark uses the user's local .env, which is not in GitHub and must never be committed. A remote repository integration cannot execute on the user's Windows machine or read that local file.
+
+### Submission disposition
+
+The application and no-cost verification work are substantially complete, but the assessment is not fully evidenced or ready to be represented as complete while the real-model benchmark and optimization comparison are outstanding. Preserve the current branch and successful 60/60 result. Submit the documented implementation evidence and disclose the real-benchmark limitation if the deadline does not permit a safe, measurable run.
