@@ -16,7 +16,7 @@ The project has recorded the following successful verification evidence. Remaini
 
 The project owner reports that the downloaded Windows installer launched successfully, registration and login worked, and all three games were exercised successfully. The Linux installer build passed in CI; a separate manual Linux installation is not claimed.
 
-The routed leaderboard update is available in [draft PR #5](https://github.com/eydditt/AI-Arcade/pull/5); its Nuxt production build and Security verification #14 passed, but it has not yet been merged. These results are assessment evidence, not a production security certification or an official grading result.
+The routed leaderboard and authenticated-response audit update is available in [draft PR #5](https://github.com/eydditt/AI-Arcade/pull/5); its Nuxt production build and Security verification #18 passed, but it has not yet been merged. These results are assessment evidence, not a production security certification or an official grading result.
 
 ## Model configuration
 
