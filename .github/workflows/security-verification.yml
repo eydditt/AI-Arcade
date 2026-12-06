@@ -85,6 +85,8 @@ jobs:
         run: python scripts/account_checks.py
 
       - name: Run isolated token budget checks
+        env:
+          PYTHONPATH: .
         run: python scripts/budget_checks.py
 
       - name: Scan tracked files and reachable Git history for secrets
