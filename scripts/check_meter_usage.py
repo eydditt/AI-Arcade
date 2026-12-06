@@ -1,6 +1,6 @@
 """Offline regression checks for provider usage normalization; never calls a model."""
 from types import SimpleNamespace
-from shared.meter import usage_of
+from shared.meter import usage_of, safe_error_metadata
 
 CASES = [
     ({"usage": {"prompt_tokens": 11, "completion_tokens": 7}}, (11, 7)),
@@ -17,3 +17,19 @@ for payload, expected in CASES:
     assert actual == expected, f"{payload!r}: expected {expected}, got {actual}"
 
 print(f"PASS: {len(CASES)} offline provider-usage normalization cases")
+
+class ProviderFailure(Exception):
+    status_code = 429
+    code = "rate_limit_exceeded"
+    request_id = "req_test-123"
+
+failure = ProviderFailure("This message must never be written to logs")
+metadata = safe_error_metadata(failure)
+assert metadata == {
+    "error_type": "ProviderFailure",
+    "provider_status_code": 429,
+    "provider_error_code": "rate_limit_exceeded",
+    "provider_request_id": "req_test-123",
+}
+assert "This message" not in repr(metadata)
+print("PASS: sanitized provider diagnostics; exception text excluded")
