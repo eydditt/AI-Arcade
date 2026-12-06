@@ -35,7 +35,7 @@ def emit(all_data,env,date,cap):
     step={}
     for r in rows:step[r['game']+'/'+r['step']]=step.get(r['game']+'/'+r['step'],0)+r['cost_usd']
     mean=statistics.mean(s['cost_game_avg'] for s in summ.values());total=sum(r['cost_usd'] for r in rows);warm=sum(r['cost_usd'] for d in all_data.values() for r in d['warmup'])
-    md.extend(['## Whole arcade','',f'Counted calls: {len(rows)}. Counted cost: ${total:.6f}. Warm-up cost: ${warm:.6f}.',f'Equal game mix: ${mean:.6f} per game, ${mean*100:.6f} per 100 games and ${mean*1000:.6f} per 1,000 games.',f'Most expensive step in aggregate: {max(step,key=step.get)}.',f'Application-side budget: ${cap:g}. This is not a provider-enforced hard spending cap.','', '## Optimization comparison','', 'Run another controlled sample with a reduced output limit, or a separately approved faster model, and compare measured quality, latency and cost. No optimization result is claimed until that run exists.'])
+    md.extend(['## Whole arcade','',f'Counted calls: {len(rows)}. Counted cost: ${total:.6f}. Warm-up cost: ${warm:.6f}.',f'Equal game mix: ${mean:.6f} per game, ${mean*100:.6f} per 100 games and ${mean*1000:.6f} per 1,000 games.',f'Most expensive step in aggregate: {max(step,key=step.get)}.',f'Application-side budget: ${cap:g}. This is not a provider-enforced hard spending cap.','', '## Optimization comparison','', 'A controlled output-cap comparison is available through scripts/benchmark_compare.py. Do not claim an optimization improvement until both baseline and optimized reports have completed.'])
     (root/f'cost_report_{date}.md').write_text('\n'.join(md)+'\n',encoding='utf-8')
     print('Saved final CSV, Markdown and summary.json')
 
@@ -48,6 +48,7 @@ def main():
     try:ip=float(env.get('PRICE_INPUT_PER_M',''));op=float(env.get('PRICE_OUTPUT_PER_M',''));cap=a.max_usd if a.max_usd is not None else float(env.get('BENCHMARK_MAX_USD',''))
     except ValueError:p.error('Set confirmed PRICE_INPUT_PER_M, PRICE_OUTPUT_PER_M and BENCHMARK_MAX_USD or --max-usd')
     if not all(math.isfinite(x) for x in [ip,op,cap]) or ip<0 or op<0 or cap<=0:p.error('Invalid prices or budget')
+    if cap>0.90:p.error('Assessment-approved benchmark cap is limited to 0.90 USD per run; split comparison runs to stay within the approved aggregate ceiling.')
     if not (ip or op) and not a.allow_zero_pricing:p.error('Both prices are zero. Confirm actual provider pricing; use --allow-zero-pricing only if explicitly confirmed free.')
     if a.max_output_tokens is not None and not 128<=a.max_output_tokens<=1024:p.error('Output limit must be 128–1024')
     chosen=[a.game] if a.game else GAMES;minimum=sum({'mystery':3,'kitchen':4,'quiz':30}[g] for g in chosen)*(a.runs+1)
