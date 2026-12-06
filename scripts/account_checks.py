@@ -8,6 +8,7 @@ def worker(out):
     from unittest.mock import patch
     import httpx
     from gateway.main import app
+    app.add_api_route('/api/__audit/raise', lambda: (_ for _ in ()).throw(RuntimeError('audit-secret-diagnostic-sentinel')), methods=['GET'])
     from gateway.db import SessionLocal,User,ResetToken,now
     from datetime import timedelta
     from gateway.accounts import digest
@@ -43,6 +44,8 @@ def worker(out):
         def reg(e=email,u=username,p=password,again=None):return post('auth/register',{'email':e,'username':u,'password':p,'password_again':p if again is None else again})
         def login(e=email,p=password):return post('auth/login',{'email':e,'password':p})
         expect('Anonymous me rejected',lambda:get('me').status_code==401)
+        expect('Validation errors are generic and no-store',lambda:(lambda r:r.status_code==422 and r.json()=={'detail':'Invalid request fields.'} and 'audit-secret-diagnostic-sentinel' not in r.text)(post('auth/register',{'email':'bad-validation@example.com'})))
+        expect('Unexpected exceptions return generic 500 without stack or secret leakage',lambda:(lambda r:r.status_code==500 and r.json()=={'detail':'Something went wrong. Please try again.'} and 'audit-secret-diagnostic-sentinel' not in r.text and 'RuntimeError' not in r.text)(get('__audit/raise')))
         expect('Anonymous game rejected',lambda:post('games/mystery/games',{}).status_code==401)
         expect('Invalid email rejected',lambda:reg('not-an-email','InvalidEmail').status_code==400)
         expect('Short password rejected',lambda:reg('short@example.com','ShortUser','short').status_code==400)
@@ -162,7 +165,7 @@ def worker(out):
             return denied
         expect('Logout everywhere revokes refresh sessions',logout_everywhere)
         expect('Delete account',lambda:post('account/delete',{'password':'Final-Password-12345!'}).status_code==200 and get('me').status_code==401)
-        expect('All audited authenticated responses are secret-free and no-store',lambda:len(response_audit)>=35 and all(not item['issues'] for item in response_audit))
+        expect('All audited authenticated responses are secret-free and no-store',lambda:len(response_audit)>=37 and all(not item['issues'] for item in response_audit))
     Path(out).write_text(json.dumps(results,indent=2),encoding='utf-8');return 0 if all(r['pass'] for r in results) else 1
 
 def main():
