@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "report.py"
 OFFICIAL_INPUT = 0.10
 OFFICIAL_OUTPUT = 0.50
-DEFAULT_CAP = 1.00
+DEFAULT_CAP = 1.05
 GAMES = ("mystery", "kitchen", "quiz")
 
 def configure_prices():
@@ -74,12 +74,13 @@ def main():
         parser.error("Optimization output cap must be 128–1024 tokens.")
 
     prices = configure_prices()
-    per_run_cap = args.max_usd / 2
+    baseline_cap = args.max_usd * 0.60
+    optimized_cap = args.max_usd - baseline_cap
     min_calls = sum({"mystery": 3, "kitchen": 4, "quiz": 30}[g] * 21 for g in GAMES) * 2
     print("AI ARCADE — REAL COST/LATENCY BENCHMARK")
     print("Model: gpt-6-luna | 20 counted games per game + 1 warm-up per game, twice")
     print(f"Expected minimum provider calls: {min_calls}; more may occur for agent workflows.")
-    print(f"Baseline cap: {per_run_cap:.2f} USD | Optimized cap: {per_run_cap:.2f} USD")
+    print(f"Baseline cap: {baseline_cap:.2f} USD | Optimized cap: {optimized_cap:.2f} USD")
     print(f"Aggregate application-side cap: {args.max_usd:.2f} USD")
     print(f"Optimization under test: maximum output tokens reduced from 1,024 to {args.output_cap}")
     print("No automatic provider retries. Each call reserves a conservative 1.15x estimated cost before sending.")
@@ -91,7 +92,7 @@ def main():
     reports.mkdir(exist_ok=True)
     before_csv = set(reports.glob("cost_report_*.csv"))
     before_md = set(reports.glob("cost_report_*.md"))
-    baseline_cmd = [sys.executable, str(REPORT), "--runs", "20", "--yes", "--max-usd", f"{per_run_cap:.8f}"]
+    baseline_cmd = [sys.executable, str(REPORT), "--runs", "20", "--yes", "--max-usd", f"{baseline_cap:.8f}"]
     env = os.environ.copy()
     env.pop("ARCADE_OUTPUT_CAP", None)
     env["LLM_PROVIDER"] = "openai"
@@ -111,7 +112,7 @@ def main():
     before_csv = set(reports.glob("cost_report_*.csv"))
     before_md = set(reports.glob("cost_report_*.md"))
 
-    optimized_cmd = baseline_cmd + ["--max-output-tokens", str(args.output_cap)]
+    optimized_cmd = [sys.executable, str(REPORT), "--runs", "20", "--yes", "--max-usd", f"{optimized_cap:.8f}", "--max-output-tokens", str(args.output_cap)]
     print(f"\n=== OPTIMIZED: {args.output_cap}-token output ceiling ===", flush=True)
     opt_run = subprocess.run(optimized_cmd, cwd=ROOT, env=env, check=False)
     if opt_run.returncode != 0:
