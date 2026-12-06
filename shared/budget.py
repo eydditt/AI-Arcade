@@ -87,7 +87,7 @@ def reserve_budget(params):
                 with _LOCK:
                     current = _MEMORY.get(key, 0)
                     if current + amount > cap:
-                        raise RuntimeError('Token budget reached. Start another game tomorrow or review your usage.')
+                        raise RuntimeError('Token budget reached. Review your current game and usage before trying again.')
                     _MEMORY[key] = current + amount
             else:
                 if not client.eval(_LUA_RESERVE, 1, key, amount, cap, ttl):
