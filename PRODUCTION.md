@@ -10,7 +10,7 @@ Measure model latency p50/p95, action latency p50/p95, game latency, provider-re
 
 ## Logging and privacy
 
-JSON fields: UTC time, service, level, request ID, Game ID (not email), game/instance, step, model, latency, provider token counts, cost and outcome. Log rejected inputs and safety failures by category, not raw text. Rotate at 5 MB with three backups; set retention and access restrictions before production. Use a restricted local trace service (e.g. Langfuse) with short retention, prompt redaction and role-restricted access. Do not log passwords, hashes, session tokens, keys, secret answer, raw emails or full ordinary traffic. Monitor error rates and latency by service. A complete trace integration is still pending.
+JSON fields: UTC time, service, level, request ID, Game ID (not email), game/instance, step, model, latency, provider token counts, cost and outcome. Log rejected inputs and safety failures by category, not raw text. Rotate at 5 MB with three backups; set retention and access restrictions before production. An optional Langfuse integration records model-generation spans and provider usage metadata. Set `LANGFUSE_ENABLED=true` to enable it; set `LANGFUSE_CAPTURE_CONTENT=true` only when full model inputs/outputs are approved for a restricted developer-only project with short retention. Credentials and transport headers are excluded from trace payloads. Keep ordinary JSON logs metadata-only: never log passwords, hashes, session tokens, keys, secret answers or raw emails. Monitor error rates and latency by service. The code integration is present; live Langfuse deployment, access policy and retention settings still require environment-level verification.
 
 ## Deployment
 
