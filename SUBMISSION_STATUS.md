@@ -114,3 +114,12 @@ Do not make another paid provider call until the usage-accounting issue is fixed
 5. Review and merge PR #5 only after its final diff and required checks are accepted; it remains a draft and is not merged into `main`.
 
 The existing successful fake-model result, installer artifacts and security evidence should be retained. Do not claim the outstanding items are complete, and do not treat this technical status document as an official mark.
+
+## Follow-up verification — 6 December 2026, 14:40 MYT
+
+Latest audited PR head: `81fe7b06ad22ed2683c56c9a57feb82bb5ce78d6`.
+
+- **Security verification #91 — SUCCESS** ([run 47618837595](https://github.com/eydditt/AI-Arcade/actions/runs/47618837595)). The run completed the Nuxt production build, full and production npm audits, all Python dependency audits, isolated account checks, isolated token-budget checks, report/benchmark compilation, provider usage normalization, the new provider-boundary token-settlement regression script, secret scanning and evidence upload.
+- The new `scripts/check_budget_settlement.py` covers synchronous and asynchronous settlement, retention of reservations when provider usage is unknown, and release when a budget check rejects before the provider call. These checks use local stubs and do not call OpenAI.
+- **Installer workflow #36** ([run 47618837593](https://github.com/eydditt/AI-Arcade/actions/runs/47618837593)) and **Fake model evaluation #76** ([run 47618837568](https://github.com/eydditt/AI-Arcade/actions/runs/47618837568)) were still running at the time of this update. The evaluation was automatically triggered by the PR workflow; no manual rerun was initiated.
+- PR #5 remains draft and unmerged. No real-model benchmark was initiated in this follow-up.
