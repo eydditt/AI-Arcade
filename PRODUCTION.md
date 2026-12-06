@@ -2,7 +2,7 @@
 
 ## Evaluation in production
 
-Run fake and adversarial evaluation on each pull request in CI, reject any failed safety case, and require at least 90% of normal cases and all edge/attack cases. Re-run the real-model evaluation when model or prompt changes. Review a small consented, redacted sample weekly; turn failures into regression tests. The current eval suite is a candidate release gate, not an observed pass.
+Run the offline fake-model evaluation on every pull request that changes game logic or evaluation cases. The latest recorded run on commit `96be105` passed 60/60 cases (20 per game, three repeats per case); this is repeatable application-logic regression evidence, not a real-model quality result. Reject any failed safety case and require at least 90% of normal cases and 100% of edge/attack cases. Re-run real-model evaluations when the model or prompts change, after provider quota and budget approval. Review a small consented, redacted sample weekly; turn failures into regression tests. The production gate policy is defined, but ongoing live production sampling and model-quality monitoring have not been deployed.
 
 ## Cost and latency
 
