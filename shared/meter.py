@@ -127,9 +127,10 @@ def call(game,step,**params):
     p=params_for(params);model=p['model']
     try:budget_hold=reserve_budget(p)
     except Exception as exc:raise MeterError(str(exc)) from None
-    hold=None;started=time.time();usage=(None,None);ok=False;diagnostics={}
+    hold=None;started=time.time();usage=(None,None);ok=False;diagnostics={};provider_attempted=False
     try:
         hold=reserve(p)
+        provider_attempted=True
         response=litellm.completion(**p);usage=usage_of(response);ok=True;return response
     except MeterError as exc:
         diagnostics=safe_error_metadata(exc)
@@ -138,7 +139,7 @@ def call(game,step,**params):
         diagnostics=safe_error_metadata(exc)
         raise MeterError('Model provider request failed.') from None
     finally:
-        settle(hold,usage,ok);settle_budget(budget_hold,usage if hold is not None else (0,0));record(game,step,started,*usage,model,outcome='ok' if ok else 'error',**diagnostics)
+        settle(hold,usage,ok);settle_budget(budget_hold,usage if provider_attempted else (0,0));record(game,step,started,*usage,model,outcome='ok' if ok else 'error',**diagnostics)
 
 @model_trace
 async def acall(game,step,**params):
@@ -146,9 +147,10 @@ async def acall(game,step,**params):
     p=params_for(params);model=p['model']
     try:budget_hold=reserve_budget(p)
     except Exception as exc:raise MeterError(str(exc)) from None
-    hold=None;started=time.time();usage=(None,None);ok=False;diagnostics={}
+    hold=None;started=time.time();usage=(None,None);ok=False;diagnostics={};provider_attempted=False
     try:
         hold=reserve(p)
+        provider_attempted=True
         response=await litellm.acompletion(**p);usage=usage_of(response);ok=True;return response
     except MeterError as exc:
         diagnostics=safe_error_metadata(exc)
@@ -157,4 +159,4 @@ async def acall(game,step,**params):
         diagnostics=safe_error_metadata(exc)
         raise MeterError('Model provider request failed.') from None
     finally:
-        settle(hold,usage,ok);settle_budget(budget_hold,usage if hold is not None else (0,0));record(game,step,started,*usage,model,outcome='ok' if ok else 'error',**diagnostics)
+        settle(hold,usage,ok);settle_budget(budget_hold,usage if provider_attempted else (0,0));record(game,step,started,*usage,model,outcome='ok' if ok else 'error',**diagnostics)
