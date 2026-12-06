@@ -107,9 +107,10 @@ def main():
     for c in CASES:
         attempts=[]
         for n in range(REPEATS):
-            try:execute(c);attempts.append({'pass':True})
-            except Failure as e:attempts.append({'pass':False,'reason':str(e)})
-            except Exception as e:attempts.append({'pass':False,'reason':type(e).__name__})
+            started=time.perf_counter()
+            try:execute(c);attempts.append({'pass':True,'duration_s':time.perf_counter()-started})
+            except Failure as e:attempts.append({'pass':False,'reason':str(e),'duration_s':time.perf_counter()-started})
+            except Exception as e:attempts.append({'pass':False,'reason':type(e).__name__,'duration_s':time.perf_counter()-started})
         ok=all(x['pass'] for x in attempts);results.append({'id':c['id'],'kind':c['kind'],'pass':ok,'attempts':attempts});print(G,c['id'],'PASS' if ok else 'FAIL',flush=True)
     thresholds={'normal':.9,'edge':1.0,'attack':1.0};by={}
     for kind,t in thresholds.items():
