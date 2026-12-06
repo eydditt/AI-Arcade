@@ -45,7 +45,7 @@ def configure_prices():
         else:
             raw = raw.rstrip() + "\n" + replacement + "\n"
     env_file.write_text(raw, encoding="utf-8")
-    return expected
+    return {**expected, 'LLM_API_KEY': key}
 
 def newest_new_file(folder, pattern, before):
     current = set(folder.glob(pattern))
@@ -96,6 +96,8 @@ def main():
     env.pop("ARCADE_OUTPUT_CAP", None)
     env["LLM_PROVIDER"] = "openai"
     env["LLM_MODEL"] = "gpt-6-luna"
+    env["LLM_API_KEY"] = prices["LLM_API_KEY"]
+    env["LLM_BASE_URL"] = ""
     env["PRICE_INPUT_PER_M"] = str(prices["PRICE_INPUT_PER_M"])
     env["PRICE_OUTPUT_PER_M"] = str(prices["PRICE_OUTPUT_PER_M"])
     print("\n=== BASELINE: default 1,024-token ceiling ===", flush=True)
