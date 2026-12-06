@@ -5,7 +5,7 @@ flowchart LR
  B[Browser] --> N[Nuxt 4 server /api allowlist]
  N --> G[FastAPI gateway]
  G --> P[(PostgreSQL accounts and results)]
- G --> R[(Redis limits)]
+ G --> R[(Redis limits and token budgets)]
  G --> M[LangGraph mystery]
  G --> K[CrewAI kitchen]
  G --> Q[Google ADK quiz]
@@ -54,4 +54,4 @@ Internal game endpoints mirror the game paths without `/api/games/{game}`; prote
 
 ## Known limitations
 
-Mystery suspect dialogue is presented with a word-by-word reveal animation in the Nuxt UI, but the service response is buffered rather than token-streamed. Kitchen/quiz memory state is not durable across restart. The quiz writer's key is private but fact-checker disagreement is not yet used to reject a bad question. The arcade and assessment quiz modes currently share the leaderboard, so scores are not directly comparable. Production trace collection, token/cost budget enforcement and cross-provider validation need further work. The new metering adapters require real pilot verification.
+Mystery suspect dialogue is presented with a word-by-word reveal animation in the Nuxt UI, but the service response is buffered rather than token-streamed. Kitchen/quiz memory state is not durable across restart. The quiz writer's key is private but fact-checker disagreement is not yet used to reject a bad question. The arcade and assessment quiz modes currently share the leaderboard, so scores are not directly comparable. Token reservations are enforced before provider calls using Redis in the Developer build and process-local counters in the single-player build; actual usage settles the reservation. Configurable defaults are 40,000 tokens per game and 200,000 per player per day. Production trace collection and cross-provider validation need further work. The new metering adapters require real pilot verification.
