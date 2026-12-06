@@ -1,8 +1,26 @@
 name: Fake model evaluation
 on:
+  # Run the offline game suite only when game logic or evaluation cases change.
+  # Frontend/docs/results-only changes are covered by the frontend build and security workflow.
   pull_request:
+    paths:
+      - 'shared/**'
+      - 'mystery/**'
+      - 'kitchen/**'
+      - 'quiz/**'
+      - 'evals/run.py'
+      - 'evals/worker.py'
+      - 'evals/cases/**'
   push:
     branches: [main]
+    paths:
+      - 'shared/**'
+      - 'mystery/**'
+      - 'kitchen/**'
+      - 'quiz/**'
+      - 'evals/run.py'
+      - 'evals/worker.py'
+      - 'evals/cases/**'
 jobs:
   fake-evals:
     runs-on: ubuntu-latest
