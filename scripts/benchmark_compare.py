@@ -82,7 +82,7 @@ def main():
     print(f"Baseline cap: {per_run_cap:.2f} USD | Optimized cap: {per_run_cap:.2f} USD")
     print(f"Aggregate application-side cap: {args.max_usd:.2f} USD")
     print(f"Optimization under test: maximum output tokens reduced from 1,024 to {args.output_cap}")
-    print("No automatic provider retries. Each call reserves a conservative 2x estimated cost before sending.")
+    print("No automatic provider retries. Each call reserves a conservative 1.15x estimated cost before sending.")
     if input("Continue? (y/n) ").strip().lower() != "y":
         print("Cancelled; no paid calls were made.")
         return 1
