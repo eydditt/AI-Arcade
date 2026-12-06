@@ -4,6 +4,7 @@ import os
 os.environ['REDIS_URL'] = 'memory://'
 os.environ['ARCADE_GAME_TOKEN_BUDGET'] = '300'
 os.environ['ARCADE_DAILY_TOKEN_BUDGET'] = '800'
+os.environ['ARCADE_MONTHLY_TOKEN_BUDGET'] = '2000'
 
 from shared.budget import reserve_budget, settle_budget, _MEMORY
 from shared.game_logging import context
