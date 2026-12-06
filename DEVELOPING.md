@@ -43,7 +43,7 @@ python scripts/benchmark_compare.py
 
 The script uses direct OpenAI **GPT-6 Luna** and the published standard rates of **$0.10 / 1M input tokens** and **$0.50 / 1M output tokens** ([official pricing](https://developers.openai.com/api/docs/pricing)). It fills those two price values into the local `.env` if they are missing or zero, and refuses a different model, provider, custom base URL or conflicting price. Keep `.env` private.
 
-The aggregate application-side budget is capped at **$1.00 USD** (about RM4.18 at RM4.179/USD on 6 Dec 2026), split into $0.50 for baseline and $0.50 for the optimized run. Each provider call reserves a conservative 1.15x estimate before it is sent; automatic retries are disabled. This is an application-side safeguard, not a provider-enforced hard spending limit, so retain a provider account limit as well.
+The aggregate application-side budget is capped at **$1.05 USD** (about RM4.39 at RM4.179/USD on 6 Dec 2026), split into $0.63 for baseline and $0.42 for the optimized run. Each provider call reserves a conservative 1.15x estimate before it is sent; automatic retries are disabled. This is an application-side safeguard, not a provider-enforced hard spending limit, so retain a provider account limit as well.
 
 The optimization under test lowers the maximum output from 1,024 to 512 tokens. The script writes one CSV and Markdown report per variant, the baseline `reports/summary.json`, and `reports/optimization_comparison_<date>.md`. The CSV has one row per actual provider call, with the warm-up excluded. The summary includes per-game run count, calls, latency, token totals, cost and error rate, plus the comparison results.
 
