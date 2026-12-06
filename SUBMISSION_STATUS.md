@@ -77,3 +77,40 @@ These limitations should be disclosed. They do not negate the specific successfu
 The optional `v1.0.0` tag invokes the installer packaging workflow and creates a draft release after both installer builds pass. The fake-model evaluation workflow runs on pushes to `main` and pull requests only when game logic or evaluation cases change; frontend/docs/results-only changes do not rerun it. It does not run on version-tag pushes.
 
 This status is technical evidence only; the lecturer determines the final assessment grade.
+
+## Latest Assessment 6 audit — 6 December 2026
+
+The following results were verified after the earlier status entries above. These are branch/working-copy results, not an official grade.
+
+### Latest pull-request CI
+
+Draft [PR #5](https://github.com/eydditt/AI-Arcade/pull/5), branch `fix/assessment-6-routes-and-preflight`, latest audited commit `b9c840b3712676b382cd49f92fb6fedf1521027c`:
+
+- **Security verification #? — SUCCESS**, workflow run [47617288231](https://github.com/eydditt/AI-Arcade/actions/runs/47617288231). This includes the Nuxt build, dependency audits, isolated account checks, budget checks, Python compilation, provider usage normalization and secret scan.
+- **Player installer workflow — SUCCESS**, workflow run [47617288241](https://github.com/eydditt/AI-Arcade/actions/runs/47617288241). Windows x64 and Linux AMD64 build jobs both passed.
+- **Fake model evaluation — SUCCESS**, workflow run [47617288234](https://github.com/eydditt/AI-Arcade/actions/runs/47617288234). This was an automatic workflow run; it is not a new manual evaluation request. Preserve the existing 60/60 result and do not rerun merely to refresh evidence.
+
+### Additional local offline checks
+
+The project owner ran the following on the Windows working copy after pulling commit `b9c840b`:
+
+- `scripts/budget_checks.py`: all seven printed budget/isolation checks passed.
+- `scripts/check_meter_usage.py`: seven provider-usage normalization cases passed.
+- Sanitized provider diagnostics test passed; exception text was not included in persisted metadata.
+- These checks do not make OpenAI API calls.
+
+### Real-model benchmark status
+
+The real OpenAI benchmark is **not complete**. The 6 December attempt stopped on its first Mystery warm-up because provider token/price usage could not be verified. The partial record showed one failed attempt, unknown token counts and unknown cost; it must not be described as zero spend or a successful benchmark. No baseline-versus-optimized comparison or official real-model cost/latency report exists yet.
+
+Do not make another paid provider call until the usage-accounting issue is fixed and the exact call count, output-token caps, exchange-rate conversion and provider-side quota are reviewed against the approved RM5 ceiling. The application-side USD cap is not a provider-enforced spending limit.
+
+### Remaining submission gates
+
+1. Resolve and verify provider usage/cost accounting, then complete the required real-model baseline and optimized comparison within the approved spend ceiling.
+2. Finish the authenticated endpoint and exception-response audit beyond the currently covered isolated account-flow and game-state checks.
+3. Consolidate AI safety evidence and map it explicitly to the assessment rubric.
+4. Recheck the complete assessment brief/rubric and produce the final evidence package.
+5. Review and merge PR #5 only after its final diff and required checks are accepted; it remains a draft and is not merged into `main`.
+
+The existing successful fake-model result, installer artifacts and security evidence should be retained. Do not claim the outstanding items are complete, and do not treat this technical status document as an official mark.
