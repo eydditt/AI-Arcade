@@ -27,6 +27,8 @@ The Security verification and Fake model evaluation workflows completed successf
 
 The fake evaluation uses three repetitions per case by default. This is regression evidence for fake mode, not proof of real-model quality.
 
+The routed frontend changes are under draft [PR #5](https://github.com/eydditt/AI-Arcade/pull/5). Security verification #14 passed on that branch, including the new Nuxt production build, dependency audits, 24 account checks and secret scan. The fake evaluation workflow was intentionally skipped because no game logic, evaluation runner or case files changed. [Security verification #14](https://github.com/eydditt/AI-Arcade/actions/runs/47601126269).
+
 ### 3. Security and dependency evidence
 
 The successful Security verification workflow reported:
@@ -56,7 +58,7 @@ These are point-in-time automated checks. The targeted scanner is not a substitu
 
 ## Known limitations
 
-- Branch `fix/assessment-6-routes-and-preflight` adds browser routes for the picker, three game screens and three standalone leaderboards, a canonical date-named copy of the existing fake evaluation result, and report instructions. These changes are pending Nuxt CI verification and merge; the fake evaluation has not been rerun.
+- Draft [PR #5](https://github.com/eydditt/AI-Arcade/pull/5) adds browser routes for the picker, three game screens and three standalone leaderboards, a canonical date-named copy of the existing fake evaluation result, and report instructions. Its Nuxt production build and Security verification #14 passed; the branch is not yet merged. The fake evaluation has not been rerun.
 - No comprehensive independent penetration test has been performed.
 - No warm-up plus 20 measured real games per game, optimization comparison or real-model benchmark report has been completed.
 - Cross-provider live switching and validation remain outstanding.
@@ -71,6 +73,6 @@ These limitations should be disclosed. They do not negate the specific successfu
 
 **Core implementation and the specific verification checks listed above are complete; the known limitations below remain outstanding.** The successful fake-model run #17 is preserved as the final recorded 60-case result. Do not rerun it merely to refresh timestamps or filenames.
 
-The optional `v1.0.0` tag invokes the installer packaging workflow and creates a draft release after both installer builds pass. The fake-model evaluation workflow is configured for pushes to `main` and pull requests, not version-tag pushes.
+The optional `v1.0.0` tag invokes the installer packaging workflow and creates a draft release after both installer builds pass. The fake-model evaluation workflow runs on pushes to `main` and pull requests only when game logic or evaluation cases change; frontend/docs/results-only changes do not rerun it. It does not run on version-tag pushes.
 
 This status is technical evidence only; the lecturer determines the final assessment grade.
