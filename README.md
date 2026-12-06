@@ -10,7 +10,7 @@ The project has completed its recorded assessment verification:
 
 | GitHub Actions workflow | Result | Evidence |
 |---|---|---|
-| Build player installers #7 | Passed — Windows x64 and Linux AMD64 | [Build #7](https://github.com/eydditt/AI-Arcade/actions/runs/47552326611) |
+| Build player installers #8 | Passed — Windows x64 and Linux AMD64 on the v1.0.0 tag | [Build #8](https://github.com/eydditt/AI-Arcade/actions/runs/47555057191) |
 | Security verification #13 | Passed | [Security #13](https://github.com/eydditt/AI-Arcade/actions/runs/47552133949) |
 | Fake model evaluation #17 | Passed — 60/60 cases | [Evaluation #17](https://github.com/eydditt/AI-Arcade/actions/runs/47552133904) |
 
@@ -35,6 +35,23 @@ The launcher stores model credentials in a local settings file; they are not enc
 - **Midnight Mansion:** investigate the mansion, question suspects, collect evidence and confirm an accusation.
 - **Fridge Wars:** prepare recipes using ingredients and allergy constraints; arcade mode adds orders, catalog, chopping and timing.
 - **Quiz Showdown:** compete against AI contestants in assessment and arcade modes.
+
+## Pages and leaderboard rules
+
+The Nuxt app exposes these browser routes:
+
+- `/login` — sign in, register or recover an account.
+- `/` — authenticated game picker.
+- `/games/mystery`, `/games/kitchen`, `/games/quiz` — the three game screens.
+- `/games/mystery/leaderboard`, `/games/kitchen/leaderboard`, `/games/quiz/leaderboard` — separate leaderboard pages.
+
+Each leaderboard shows the top ten with username and Game ID (never email), plus the signed-in player's personal rank even when outside the top ten. Ranking is server-owned:
+
+| Game | Ranking rule |
+|---|---|
+| Midnight Mansion | Most cases solved, then fewest questions used |
+| Fridge Wars | Highest total official critic score for served dishes, then fewest redos |
+| Quiz Showdown | Highest total points, then most completed games |
 
 ## Known limitations
 
