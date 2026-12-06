@@ -84,6 +84,9 @@ jobs:
         continue-on-error: true
         run: python scripts/account_checks.py
 
+      - name: Run isolated token budget checks
+        run: python scripts/budget_checks.py
+
       - name: Scan tracked files and reachable Git history for secrets
         id: secret_scan
         continue-on-error: true
