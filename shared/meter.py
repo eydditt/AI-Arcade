@@ -7,6 +7,7 @@ import json, math, os, threading, time
 from shared.arcade import setting
 from shared.recorder import record
 from shared.tracing import model_trace
+from shared.budget import reserve_budget, settle_budget
 
 class MeterError(RuntimeError):pass
 _lock=threading.RLock();_reserved=0.0;_spent=0.0;_calls=0;_halt=False
@@ -62,17 +63,23 @@ def params_for(params):
 @model_trace
 def call(game,step,**params):
     import litellm
-    p=params_for(params);model=p['model'];hold=reserve(p);started=time.time();usage=(None,None);ok=False
+    p=params_for(params);model=p['model'];budget_hold=reserve_budget(p);hold=None;started=time.time();usage=(None,None);ok=False
     try:
+        hold=reserve(p)
         response=litellm.completion(**p);usage=usage_of(response);ok=True;return response
+    except MeterError:raise
+    except Exception as exc:raise MeterError('Model provider request failed.') from None
     finally:
-        settle(hold,usage,ok);record(game,step,started,*usage,model,outcome='ok' if ok else 'error')
+        settle(hold,usage,ok);settle_budget(budget_hold,usage);record(game,step,started,*usage,model,outcome='ok' if ok else 'error')
 
 @model_trace
 async def acall(game,step,**params):
     import litellm
-    p=params_for(params);model=p['model'];hold=reserve(p);started=time.time();usage=(None,None);ok=False
+    p=params_for(params);model=p['model'];budget_hold=reserve_budget(p);hold=None;started=time.time();usage=(None,None);ok=False
     try:
+        hold=reserve(p)
         response=await litellm.acompletion(**p);usage=usage_of(response);ok=True;return response
+    except MeterError:raise
+    except Exception as exc:raise MeterError('Model provider request failed.') from None
     finally:
-        settle(hold,usage,ok);record(game,step,started,*usage,model,outcome='ok' if ok else 'error')
+        settle(hold,usage,ok);settle_budget(budget_hold,usage);record(game,step,started,*usage,model,outcome='ok' if ok else 'error')
