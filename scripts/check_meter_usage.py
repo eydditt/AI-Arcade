@@ -33,3 +33,25 @@ assert metadata == {
 }
 assert "This message" not in repr(metadata)
 print("PASS: sanitized provider diagnostics; exception text excluded")
+
+# SDK/Pydantic usage containers seen in provider integrations.
+class DumpUsage:
+    def model_dump(self):
+        return {"prompt_tokens": 31, "completion_tokens": 9}
+
+class DictUsage:
+    def to_dict(self):
+        return {"input_tokens": 37, "output_tokens": 6}
+
+assert usage_of(SimpleNamespace(usage=DumpUsage())) == (31, 9)
+assert usage_of(SimpleNamespace(usage=DictUsage())) == (37, 6)
+print("PASS: model_dump and to_dict provider usage objects")
+
+# Never persist untrusted diagnostic strings that could contain sensitive text.
+class UnsafeFailure(Exception):
+    status_code = 500
+    code = "x" * 81
+    request_id = "request id with spaces"
+unsafe = safe_error_metadata(UnsafeFailure("sensitive exception detail"))
+assert unsafe == {"error_type": "UnsafeFailure", "provider_status_code": 500}
+print("PASS: unsafe provider diagnostic values are omitted")
