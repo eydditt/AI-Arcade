@@ -57,7 +57,7 @@ Each leaderboard shows the top ten with username and Game ID (never email), plus
 
 - Fake-mode evaluation is not a real-model quality benchmark.
 - Cross-provider live validation and a measured real-model benchmark remain outstanding.
-- Mystery responses do not yet use genuine model streaming.
+- Mystery suspect replies use a word-by-word reveal in the Nuxt UI; the backend response is currently buffered rather than streamed token-by-token.
 - Kitchen and Quiz in-memory game/job state is not durable across service restarts.
 - A comprehensive independent penetration test and production certification have not been performed.
 - The Windows installer was manually tested by the project owner on their machine; separate clean-machine verification remains a release consideration.
