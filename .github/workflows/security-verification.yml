@@ -97,6 +97,11 @@ jobs:
           PYTHONPATH: .
         run: python scripts/check_meter_usage.py
 
+      - name: Check token budget settlement without API calls
+        env:
+          PYTHONPATH: .
+        run: python scripts/check_budget_settlement.py
+
       - name: Scan tracked files and reachable Git history for secrets
         id: secret_scan
         continue-on-error: true
