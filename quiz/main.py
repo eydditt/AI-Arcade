@@ -8,6 +8,7 @@ from shared.internal import owner
 from shared.model_adapter import get_model
 from shared.tracing import operation
 from shared.recorder import event
+from shared.game_logging import context as log_context
 class Question(BaseModel):
     question:str
     options:list[str]=Field(min_length=4,max_length=4)
@@ -84,7 +85,11 @@ async def new(body:dict|None=None,p=Depends(owner)):
     if mode not in ('assessment','arcade'):raise HTTPException(400,'Invalid mode')
     total=10 if mode=='arcade' else 5
     async with lock:
-        i=uuid.uuid4().hex;g={'id':i,'owner':p,'round':0,'total_rounds':total,'mode':mode,'deck':random.sample(range(len(BANK)),total) if mode=='arcade' else list(range(5)),'status':'playing','score':0,'moves':0,'scoreboard':{n:0 for n in ['player','rookie','professor','joker']}};await next_round(g);games[i]=g;return view(i,p)
+        i=uuid.uuid4().hex;g={'id':i,'owner':p,'round':0,'total_rounds':total,'mode':mode,'deck':random.sample(range(len(BANK)),total) if mode=='arcade' else list(range(5)),'status':'playing','score':0,'moves':0,'scoreboard':{n:0 for n in ['player','rookie','professor','joker']}}
+        token=log_context.set({**log_context.get(),'game_id':i})
+        try:await next_round(g)
+        finally:log_context.reset(token)
+        games[i]=g;return view(i,p)
 @app.get('/games/{i}')
 async def get(i:str,p=Depends(owner)):return view(i,p)
 @app.post('/games/{i}/answer')

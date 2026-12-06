@@ -33,6 +33,9 @@ jobs:
       - name: Install locked frontend dependencies
         run: npm ci --prefix frontend
 
+      - name: Build the Nuxt frontend
+        run: npm run build --prefix frontend
+
       - name: Run full and production npm audits
         id: npm_audit
         shell: bash
@@ -80,6 +83,24 @@ jobs:
         id: account_checks
         continue-on-error: true
         run: python scripts/account_checks.py
+
+      - name: Run isolated token budget checks
+        env:
+          PYTHONPATH: .
+        run: python scripts/budget_checks.py
+
+      - name: Compile report and benchmark tools
+        run: python -m py_compile report.py scripts/report_worker.py scripts/benchmark_compare.py scripts/check_meter_usage.py shared/meter.py shared/recorder.py shared/budget.py
+
+      - name: Check provider usage normalization without API calls
+        env:
+          PYTHONPATH: .
+        run: python scripts/check_meter_usage.py
+
+      - name: Check token budget settlement without API calls
+        env:
+          PYTHONPATH: .
+        run: python scripts/check_budget_settlement.py
 
       - name: Scan tracked files and reachable Git history for secrets
         id: secret_scan

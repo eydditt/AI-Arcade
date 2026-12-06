@@ -80,7 +80,7 @@ class ModelAdapter:
                 time.time() - started, 0.0
             )
 
-        from shared.meter import call
+        from shared.meter import call, MeterError
 
         model = self.qualified_model()
 
@@ -132,6 +132,8 @@ class ModelAdapter:
                 time.time() - started, cost
             )
 
+        except MeterError as exc:
+            raise ModelError(str(exc)) from None
         except Exception:
             # The provider call boundary records failed attempts.
 

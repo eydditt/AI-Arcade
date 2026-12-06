@@ -12,6 +12,7 @@ from crewai.flow.flow import Flow,start,listen,router,or_
 from shared.internal import owner
 from shared.model_adapter import get_model
 from shared.tracing import operation
+from shared.game_logging import context as log_context
 class Pantry(BaseModel):
     accepted:list[str]
 class Recipe(BaseModel):
@@ -87,6 +88,8 @@ class CookingFlow(Flow[CookState]):
 app=FastAPI();jobs={};lock=threading.Lock()
 @operation('kitchen','cooking_job',identifier='i')
 def run(i,ingredients,allergies,requested=''):
+    with lock:player_id=jobs[i]['owner']
+    token=log_context.set({'player_id':player_id,'game':'kitchen','game_id':i})
     try:
         f=CookingFlow(); f.kickoff(inputs={'ingredients':ingredients,'allergies':allergies,'requested':requested});s=f.state
         with lock:
@@ -97,6 +100,8 @@ def run(i,ingredients,allergies,requested=''):
                 j['reaction']='sad' if s.outcome!='served' or j['performance']<5 else 'happy' if j['performance']>=8 else 'neutral'
     except Exception:
         with lock:jobs[i].update(status='failed',reason='Cooking failed. Try again.',reaction='sad')
+    finally:
+        log_context.reset(token)
 def view(i,p):
     if i not in jobs or jobs[i]['owner']!=p:raise HTTPException(404,'Job not found')
     return {k:v for k,v in jobs[i].items() if k not in ('owner','last_chop','last_heat')}

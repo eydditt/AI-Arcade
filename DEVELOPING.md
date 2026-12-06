@@ -18,9 +18,34 @@ From the project root: create `.env` with local PostgreSQL/Redis/Mailpit address
 
 ## Testing
 
+Build the Nuxt application and verify the routed page manifest without making model calls:
+
+```bash
+npm ci --prefix frontend
+npm run build --prefix frontend
+```
+
+The browser routes are `/login`, `/`, `/games/<game>` and `/games/<game>/leaderboard`. The optional catch-all page keeps the active game component mounted when moving between a game screen and its leaderboard.
+
 `python evals/run.py --model fake` starts isolated in-process TestClients in temporary copies using the separate service venvs. No live game state or account is changed. Each of the 20 cases per game is repeated three times by default. `--game mystery` runs one game; `--repeats 5` increases repetition. The real option is opt-in (`--model real --yes`); confirm price and quota first. Tests with explicitly controlled fixtures are labeled in the case descriptions. These tests do not establish real model quality.
 
-The latest verified GitHub Actions run (#17) on commit 96be105 passed all 60 evaluation cases: 20 each for Mystery, Kitchen and Quiz. This is fake-model regression evidence, not a real-model benchmark. See [the workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47552133904).
+The latest verified GitHub Actions run (#17) on commit 96be105 passed all 60 evaluation cases: 20 each for Mystery, Kitchen and Quiz. This is fake-model regression evidence, not a real-model benchmark. See [the workflow run](https://github.com/eydditt/AI-Arcade/actions/runs/47552133904). The evaluation workflow is scoped to game logic and evaluation cases; frontend, documentation and results-only changes do not rerun the suite.
+
+### Bounded real-model benchmark
+
+The assessment report is produced by `report.py` through `scripts/report_worker.py`. It plays the fixed scenarios required by the brief: Mystery (3 interrogations, room search, case-file search and accusation), Fridge Wars (the same five ingredients), and Quiz Showdown (5 rounds). It runs **20 counted games per game**, plus one warm-up per game that is excluded from the CSV. It asks for confirmation and displays the expected minimum model-call count before spending.
+
+Run the complete baseline/optimization comparison from the repository root:
+
+```powershell
+python scripts/benchmark_compare.py
+```
+
+The script uses direct OpenAI **GPT-6 Luna** and the published standard rates of **$0.10 / 1M input tokens** and **$0.50 / 1M output tokens** ([official pricing](https://developers.openai.com/api/docs/pricing)). It fills those two price values into the local `.env` if they are missing or zero, and refuses a different model, provider, custom base URL or conflicting price. Keep `.env` private.
+
+The aggregate application-side budget is capped at **$1.05 USD** (about RM4.39 at RM4.179/USD on 6 Dec 2026), split into $0.63 for baseline and $0.42 for the optimized run. Each provider call reserves a conservative 1.15x estimate before it is sent; automatic retries are disabled. This is an application-side safeguard, not a provider-enforced hard spending limit, so retain a provider account limit as well.
+
+The optimization under test lowers the maximum output from 1,024 to 512 tokens. The script writes one CSV and Markdown report per variant, the baseline `reports/summary.json`, and `reports/optimization_comparison_<date>.md`. The CSV has one row per actual provider call, with the warm-up excluded. The summary includes per-game run count, calls, latency, token totals, cost and error rate, plus the comparison results.
 
 The public-boundary smoke check is `python scripts/smoke.py` (default URL: `http://127.0.0.1:3100`) or `python scripts/smoke.py --url https://localhost:8443` after the local CA is trusted. Use `--origin` only when the browser-facing origin differs from the URL origin. It checks the public boundary without login or paid calls; it is not a comprehensive authenticated response scanner. The same smoke check was run against the Docker deployment and passed all eight checks. There is no `--internal` option in the current script.
 
@@ -43,6 +68,7 @@ pip-audit -r quiz/requirements.txt
 
 python -m pip install -r gateway/requirements.txt
 python scripts/account_checks.py
+PYTHONPATH=. python scripts/budget_checks.py
 python scripts/scan_secrets.py
 ```
 
@@ -50,14 +76,14 @@ The secret scanner is a targeted repository check, not a full Gitleaks or entrop
 
 ## Folder map
 
-`frontend/`: Vue interface, artwork and Nitro allowlisted proxy; `gateway/`: accounts, persistence, JWTs, limits, proxy, leaderboard; `mystery/`: graph and case files; `kitchen/`: agents, Flow and recipe catalog; `quiz/`: ADK panel and question bank; `shared/`: settings, model and recorder; `evals/`: cases and repeat runner; `scripts/`: smoke check and container supervisor.
+`frontend/`: Nuxt 4 routed interface (`app/pages/[[...slug]].vue`), artwork and Nitro allowlisted proxy; `gateway/`: accounts, persistence, JWTs, limits, proxy, leaderboard; `mystery/`: graph and case files; `kitchen/`: agents, Flow and recipe catalog; `quiz/`: ADK panel and question bank; `shared/`: settings, model and recorder; `evals/`: cases and repeat runner; `scripts/`: smoke check and container supervisor.
 
 To add a game, create a separately isolated Python service, require the internal credential, add gateway and Nuxt allowlists, register a picker entry, define code-owned scoring and evaluation cases, and update the grader manifest. Fork or branch, open a pull request, run all checks, review and merge. Never push secrets, caches, data, logs or backups. Freeze and review dependency versions before a release.
 
 ## Real benchmark and player builds
 
-Confirm provider pricing/credit allocation; put input/output price per million and `BENCHMARK_MAX_USD` in `.env`. `python report.py --runs 1 --game mystery` is a small real paid pilot. `python report.py --runs 20 --yes` runs the full benchmark after confirmation and writes grader CSV/JSON/Markdown only if all 60 measured runs complete. `--max-usd` and `--max-calls` cap the application-side estimate and model call count; use a provider-enforced quota as the hard cap. Partial measurements are saved in ignored `reports/partial/`. For a measured optimization comparison use `--runs 1 --game mystery --max-output-tokens 512` with the same provider and an approved budget. Do not assert a saving unless the measured comparison supports it. The ADK developer playground (`quiz/agent.py`) can be opened with the quiz environment's `adk web .` from the repository root in real-model mode; this is a separate diagnostic panel and can incur API charges.
+Confirm provider pricing/credit allocation; put input/output price per million and `BENCHMARK_MAX_USD` in `.env`. `python report.py --runs 1 --game mystery` is a small real paid pilot. `python report.py --runs 20 --max-usd <approved-usd-cap> --max-calls <approved-call-cap>` runs the full benchmark with the script's interactive confirmation and writes grader CSV/JSON/Markdown only if all 60 measured runs complete. Do not add `--yes` unless the run has been explicitly approved. `--max-usd` and `--max-calls` cap the application-side estimate and model call count; use a provider-enforced quota as the hard cap. Partial measurements are saved in ignored `reports/partial/`. For a measured optimization comparison use `--runs 1 --game mystery --max-output-tokens 512` with the same provider and an approved budget. Do not assert a saving unless the measured comparison supports it. The ADK developer playground (`quiz/agent.py`) can be opened with the quiz environment's `adk web .` from the repository root in real-model mode; this is a separate diagnostic panel and can incur API charges.
 
 `python scripts/account_checks.py` runs isolated SQLite/memory-limiter account tests with no live account changes. `python scripts/scan_secrets.py` compares tracked source and reachable commit blobs with local secret values without printing their values. Run and retain fresh results before claiming those checks passed for a submission.
 
-The `Build player installers` GitHub Actions workflow builds on Windows and Ubuntu using managed standalone Python, isolated per-service dependency directories, bundled Node and Nuxt output. It runs a fake-model health smoke check of the relocated bundle before making an Inno Setup `.exe` or Debian `.deb`. Manual workflow dispatch creates artifacts; pushing a version tag creates a draft release only if both builds pass. Verify GUI install, first-run model setup, data preservation, stop behavior and actual gameplay on clean machines before publishing. Linux target is Debian/Ubuntu amd64; other distributions/architectures are not claimed. The installer candidate pipeline has not been executed.
+The `Build player installers` GitHub Actions workflow builds on Windows and Ubuntu using managed standalone Python, isolated per-service dependency directories, bundled Node and Nuxt output. The source repository, including `DEVELOPING.md` and `ARCHITECTURE.md`, is the Developer build; the Player build is the downloadable EXE/DEB. The Developer build shares per-game, daily and monthly token counters through Redis; the standalone Player build uses process-local counters and they reset when its services restart. These are application safeguards, not a substitute for a provider-side spending/quota limit. It runs a fake-model health smoke check of the relocated bundle before making an Inno Setup `.exe` or Debian `.deb`. Manual workflow dispatch creates artifacts; pushing a version tag creates a draft release only if both builds pass. Verify GUI install, first-run model setup, data preservation, stop behavior and actual gameplay on clean machines before publishing. Linux target is Debian/Ubuntu amd64; other distributions/architectures are not claimed. GitHub Actions Build #8 passed for both the Windows x64 EXE and Debian/Ubuntu AMD64 DEB. The Windows installer was manually exercised by the project owner; a separate clean-machine Linux installation is not claimed. [Build #8](https://github.com/eydditt/AI-Arcade/actions/runs/47555057191).

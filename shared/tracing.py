@@ -1,4 +1,4 @@
-"""Optional, metadata-only Langfuse tracing. Never export prompts or replies."""
+"""Optional Langfuse tracing; prompt/reply capture requires explicit opt-in."""
 import inspect, re, threading, functools, logging
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -81,17 +81,35 @@ def record_usage(row):
         span.update(**kw)
     except Exception:warn()
 
+def _capture_generation(span,params,response):
+    if span is None or setting('LANGFUSE_CAPTURE_CONTENT','false').lower()!='true':return
+    # Only model request fields are retained. Credentials, headers and transport
+    # configuration are never copied into the trace payload.
+    safe={k:v for k,v in params.items() if k not in {'api_key','api_base','headers','extra_headers'}}
+    choices=getattr(response,'choices',[]) or []
+    output=[]
+    for choice in choices:
+        message=getattr(choice,'message',None)
+        if message is not None:
+            output.append({'role':getattr(message,'role','assistant'),'content':getattr(message,'content',None)})
+    try:span.update(input=safe,output=output)
+    except Exception:warn()
+
 def model_trace(fn):
     if inspect.iscoroutinefunction(fn):
         @functools.wraps(fn)
         async def wrapper(game,step,**params):
-            with observation(game,step,'generation',params.get('model')):
-                return await fn(game,step,**params)
+            with observation(game,step,'generation',params.get('model')) as span:
+                response=await fn(game,step,**params)
+                _capture_generation(span,params,response)
+                return response
     else:
         @functools.wraps(fn)
         def wrapper(game,step,**params):
-            with observation(game,step,'generation',params.get('model')):
-                return fn(game,step,**params)
+            with observation(game,step,'generation',params.get('model')) as span:
+                response=fn(game,step,**params)
+                _capture_generation(span,params,response)
+                return response
     return wrapper
 
 def fake_trace(fn):

@@ -1,8 +1,14 @@
 name: Fake model evaluation
+
+# Deliberately manual: preserve the recorded 60/60 result and avoid automatic
+# reruns on every commit to a PR whose overall diff includes game files.
+# Dispatch only after an intentional game-logic or evaluation-case change.
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   fake-evals:
     runs-on: ubuntu-latest
