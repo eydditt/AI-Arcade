@@ -27,7 +27,7 @@ The Security verification and Fake model evaluation workflows completed successf
 
 The fake evaluation uses three repetitions per case by default. This is regression evidence for fake mode, not proof of real-model quality.
 
-The routed frontend and response-audit changes are under draft [PR #5](https://github.com/eydditt/AI-Arcade/pull/5). Security verification #18 passed on the latest branch commit, including the Nuxt production build, dependency audits, 25 account checks (including the new authenticated response audit) and secret scan. The fake evaluation workflow was intentionally skipped because no game logic, evaluation runner or case files changed. [Security verification #18](https://github.com/eydditt/AI-Arcade/actions/runs/47601594969).
+The routed frontend and response-audit changes are under draft [PR #5](https://github.com/eydditt/AI-Arcade/pull/5). Security verification #25 passed on branch commit `8710bef`, including the Nuxt production build, dependency audits, 28 account checks (including authenticated game-proxy, leaderboard, password-change and logout-everywhere response checks) and secret scan. The fake evaluation workflow was intentionally skipped because no game logic, evaluation runner or case files changed. [Security verification #25](https://github.com/eydditt/AI-Arcade/actions/runs/47602562513).
 
 ### 3. Security and dependency evidence
 
