@@ -86,7 +86,7 @@ The following results were verified after the earlier status entries above. Thes
 
 Draft [PR #5](https://github.com/eydditt/AI-Arcade/pull/5), branch `fix/assessment-6-routes-and-preflight`, latest audited commit `b9c840b3712676b382cd49f92fb6fedf1521027c`:
 
-- **Security verification #? — SUCCESS**, workflow run [47617288231](https://github.com/eydditt/AI-Arcade/actions/runs/47617288231). This includes the Nuxt build, dependency audits, isolated account checks, budget checks, Python compilation, provider usage normalization and secret scan.
+- **Security verification — SUCCESS**, workflow run [47617288231](https://github.com/eydditt/AI-Arcade/actions/runs/47617288231). This includes the Nuxt build, dependency audits, isolated account checks, budget checks, Python compilation, provider usage normalization and secret scan.
 - **Player installer workflow — SUCCESS**, workflow run [47617288241](https://github.com/eydditt/AI-Arcade/actions/runs/47617288241). Windows x64 and Linux AMD64 build jobs both passed.
 - **Fake model evaluation — SUCCESS**, workflow run [47617288234](https://github.com/eydditt/AI-Arcade/actions/runs/47617288234). This was an automatic workflow run; it is not a new manual evaluation request. Preserve the existing 60/60 result and do not rerun merely to refresh evidence.
 
