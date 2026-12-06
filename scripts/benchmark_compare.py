@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "report.py"
 OFFICIAL_INPUT = 0.10
 OFFICIAL_OUTPUT = 0.50
-DEFAULT_CAP = 0.90
+DEFAULT_CAP = 1.00
 GAMES = ("mystery", "kitchen", "quiz")
 
 def configure_prices():
