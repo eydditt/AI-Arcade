@@ -6,7 +6,7 @@ A model-configurable, pixel-art arcade with three AI games, developed for SHRDC 
 
 **Latest verified application commit:** `96be105` on `main`.
 
-The project has completed its recorded assessment verification:
+The project has recorded the following successful verification evidence. Remaining assessment requirements and limitations are listed below and in [Submission status](SUBMISSION_STATUS.md):
 
 | GitHub Actions workflow | Result | Evidence |
 |---|---|---|
@@ -26,7 +26,7 @@ Provider configuration is separated from game logic. Automated fake-mode coverag
 
 ## Play
 
-The project includes candidate standalone installers for Windows x64 and Debian/Ubuntu AMD64. The successful CI artifacts are available from [Build player installers #7](https://github.com/eydditt/AI-Arcade/actions/runs/47552326611). A `v1.0.0` tag triggers the repository workflow to rebuild both installers and create a draft GitHub release after both builds pass.
+The project includes candidate standalone installers for Windows x64 and Debian/Ubuntu AMD64. The successful CI artifacts are available from [Build player installers #8](https://github.com/eydditt/AI-Arcade/actions/runs/47555057191). A `v1.0.0` tag triggers the repository workflow to rebuild both installers and create a draft GitHub release after both builds pass.
 
 To use the launcher, install the relevant package, open AI Arcade, enter the provider/model/key settings, use **Test key**, then select **Start arcade**. Optional Gmail/app-password settings enable reset mail; otherwise reset mail is disabled. Closing the launcher stops its services. Player settings and SQLite data remain in the per-user data folder.
 
