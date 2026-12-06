@@ -22,7 +22,18 @@ LangGraph is appropriate for a long-lived investigation: routed nodes update sha
 
 The browser requests `/api/games/{game}/games/{id}/ask` (mystery example). Nitro checks the method and path, forwards the cookie only to the configured gateway, and forwards status, headers and response. Gateway validates the access JWT and account token version, applies Redis limits, and forwards the player's Game ID and an internal credential to the loopback game service. The service verifies ownership and dispatches to a graph node. A model response returns through the same chain; terminal results are inserted once using a unique game-instance constraint. The gateway propagates a request ID for tracing, and game boundary logs include request/game/player metadata. A 401 prompts sign-in, 429 carries Retry-After, model and network failures are returned as friendly errors. The client cannot post leaderboard scores directly. HTTP is a local developer path; use TLS for demo and network access.
 
-## Routes
+## Browser routes
+
+| Path | Purpose |
+|---|---|
+| `/login` | Sign in, register and account recovery |
+| `/` | Authenticated game picker |
+| `/games/mystery`, `/games/kitchen`, `/games/quiz` | Individual game screens |
+| `/games/mystery/leaderboard`, `/games/kitchen/leaderboard`, `/games/quiz/leaderboard` | Separate leaderboard pages |
+
+The game shell uses a Nuxt optional catch-all page so route changes keep the active in-memory game component mounted. Signed-out visitors are redirected to `/login`; the gateway still enforces authentication independently. Returning to the picker does not sign the player out.
+
+## API routes
 
 | Method | Path | Purpose |
 |---|---|---|
